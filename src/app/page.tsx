@@ -427,10 +427,10 @@ export default function HomePage() {
                   style={{ objectFit: 'cover', objectPosition: '64% 50%', transform: 'scale(1.9)', transformOrigin: '52% 64%' }}
                 />
               </div>
-              <h3>손에 감기는 코지 감성</h3>
+              <h3>손끝에 남는 작은 반응</h3>
               <p>
-                따뜻한 색감, 아기자기한 캐릭터 애니메이션, 그리고 기분 좋은 피드백으로 플레이하는
-                순간이 편안한 게임을 만듭니다.
+                과일이 톡 합쳐지는 순간, 카피바라가 슬쩍 고개를 돌리는 순간. 누를 때마다 기분 좋은
+                움직임과 소리가 돌아오도록 작은 반응부터 다듬습니다.
               </p>
             </article>
             <article>
@@ -443,10 +443,10 @@ export default function HomePage() {
                   style={{ objectFit: 'cover', objectPosition: '82% 50%', transform: 'scale(1.3)', transformOrigin: '50% 40%' }}
                 />
               </div>
-              <h3>단단한 시스템 설계</h3>
+              <h3>한 판 더 하고 싶은 고민</h3>
               <p>
-                Godot 4.4와 TypeScript 기반의 깔끔한 아키텍처 위에서, 오래 즐겨도 질리지 않는{' '}
-                <span className="whitespace-nowrap">경제·전투·물리</span> 밸런스를 설계합니다.
+                어떤 제자를 키울지, 오늘 번 돈을 어디에 쓸지. 규칙은 금방 익히되 선택은 매번
+                달라지도록, 오래 즐겨도 질리지 않는 균형을 찾아갑니다.
               </p>
             </article>
             <article>
@@ -459,10 +459,10 @@ export default function HomePage() {
                   style={{ objectFit: 'cover', objectPosition: '50% 50%', transform: 'scale(2.6)', transformOrigin: '50% 51%' }}
                 />
               </div>
-              <h3>투명한 라이브 업데이트</h3>
+              <h3>머물수록 궁금해지는 세계</h3>
               <p>
-                모든 패치노트와 개발자 노트를 퀘스트 보드에 투명하게 공유하며 플레이어와 함께 세계를
-                키워갑니다.
+                불 켜진 창문 하나, 단골손님의 한마디에도 이야기를 숨겨둡니다. 플레이어가 직접
+                발견하는 즐거움을 남기고, 들려주신 의견으로 세계를 함께 키워갑니다.
               </p>
             </article>
           </div>
@@ -476,9 +476,6 @@ export default function HomePage() {
         </a>
         <div className="foot-end">
           <span>© 2027 {STUDIO_INFO.name}</span>
-          <a href={STUDIO_INFO.github} target="_blank" rel="noreferrer">
-            GitHub
-          </a>
         </div>
       </footer>
 
@@ -490,13 +487,28 @@ export default function HomePage() {
           onClose={() => setSelectedGame(null)}
         >
           <div className="modal-art">
-            <Image
-              src={selectedGame.image}
-              alt={`${selectedGame.title} 일러스트`}
-              fill
-              sizes="(min-width: 900px) 960px, 100vw"
-              style={{ objectFit: 'cover' }}
-            />
+            {selectedGame.video ? (
+              // Some clips are portrait phone captures, so fit them whole instead of cropping.
+              <video
+                src={selectedGame.video}
+                poster={selectedGame.image}
+                aria-label={`${selectedGame.title} 플레이 영상`}
+                controls
+                autoPlay
+                muted
+                loop
+                playsInline
+                style={{ width: '100%', height: '100%', objectFit: 'contain', background: '#14231c' }}
+              />
+            ) : (
+              <Image
+                src={selectedGame.image}
+                alt={`${selectedGame.title} 일러스트`}
+                fill
+                sizes="(min-width: 900px) 960px, 100vw"
+                style={{ objectFit: 'cover' }}
+              />
+            )}
           </div>
           <div className="modal-title">
             <h2 id="game-title">{selectedGame.title}</h2>

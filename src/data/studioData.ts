@@ -10,6 +10,7 @@ export interface GameItem {
   version: string;
   releaseDate: string;
   image: string;
+  video?: string;
   accentColor: string;
   description: string;
   highlights: string[];
@@ -35,8 +36,7 @@ export const STUDIO_INFO = {
   koreanTagline: '작지만 오래 남는 세계를 만드는 인디 게임 스튜디오',
   description:
     '루다랩스(RudaLabs)는 따뜻한 감성의 타운 시뮬레이션부터 깊이 있는 무림 경영 전략까지, 손끝에서 살아 숨 쉬는 인디 게임을 만듭니다.',
-  email: 'hello@rudalabs.kr',
-  github: 'https://github.com/purpleship-kr',
+  email: 'support@rudalabs.com',
 };
 
 export const GAMES: GameItem[] = [
@@ -50,11 +50,12 @@ export const GAMES: GameItem[] = [
     version: 'v1.2.4',
     releaseDate: '2026.11',
     image: '/images/game-capybara.jpg',
+    video: '/videos/capybara-drop.mp4',
     accentColor: '#E58E26',
     description:
       '귀여운 카피바라와 과일들을 떨어뜨려 합치는 힐링 물리 퍼즐. 콤보가 터질 때마다 온천과 유자 소품이 하나씩 채워집니다.',
     highlights: [
-      'Godot 4.4 기반 부드러운 60fps 물리 엔진',
+      '말랑하게 구르고 합쳐지는 부드러운 물리 손맛',
       '주간 챌린지 & 글로벌 하이스코어 보드',
       '모바일·웹 크로스 플레이 지원',
     ],
@@ -69,6 +70,7 @@ export const GAMES: GameItem[] = [
     version: 'v1.1.0',
     releaseDate: '2026.12',
     image: '/images/game-capybara.jpg',
+    video: '/videos/capybara-snackbar.mp4',
     accentColor: '#3B7A57',
     description:
       '작은 나무 포장마차에서 시작해 마을 최고의 스낵바로 키워나가는 타이쿤. 레시피를 조합하고 카피바라 셰프들을 고용하세요.',
@@ -107,6 +109,7 @@ export const GAMES: GameItem[] = [
     version: 'v0.6.2',
     releaseDate: '2027 Q2',
     image: '/images/game-paris.jpg',
+    video: '/videos/paris-hotel.mp4',
     accentColor: '#5B4B8A',
     description:
       '파리의 작은 부티크 호텔을 운영하며 매일 밤 벌어지는 기묘한 사건의 단서를 모으는 코지 미스터리 경영 게임입니다.',
@@ -126,6 +129,7 @@ export const GAMES: GameItem[] = [
     version: 'v0.5.0',
     releaseDate: '2027 Q2',
     image: '/images/game-capybara.jpg',
+    video: '/videos/capybara-town.mp4',
     accentColor: '#D48C46',
     description:
       '나만의 타운을 자유롭게 배치하고, 카피바라 주민들의 하루를 관찰하는 샌드박스 타운 시뮬레이션입니다.',
