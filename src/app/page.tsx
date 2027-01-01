@@ -1,622 +1,548 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
-import {
-  Bell,
-  ChevronRight,
-  Code2,
-  ExternalLink,
-  Gamepad2,
-  GitBranch,
-  Mail,
-  Pin,
-  ScrollText,
-  Sparkles,
-  Tag,
-  X,
-} from 'lucide-react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+import Image from 'next/image';
+import { Gasoek_One } from 'next/font/google';
+import { X } from 'lucide-react';
 import {
   GAMES,
-  GameItem,
-  GameStatus,
   NOTICES,
-  NoticeCategory,
-  NoticeItem,
   STUDIO_INFO,
+  type GameItem,
+  type GameStatus,
+  type NoticeCategory,
+  type NoticeItem,
 } from '@/data/studioData';
 
-const STATUS_META: Record<
-  GameStatus,
-  { label: string; bg: string; text: string }
-> = {
-  released: {
-    label: 'LIVE',
-    bg: 'bg-[#3B7A57]',
-    text: 'text-white',
-  },
-  'in-dev': {
-    label: 'IN DEV',
-    bg: 'bg-[#E58E26]',
-    text: 'text-[#1E1B18]',
-  },
-  prototype: {
-    label: 'PROTOTYPE',
-    bg: 'bg-[#E8E0D2]',
-    text: 'text-[#4A4138]',
-  },
+const gasoek = Gasoek_One({
+  subsets: ['latin'],
+  weight: '400',
+  variable: '--font-gasoek',
+});
+
+const STATUS: Record<GameStatus, { label: string; stage: number }> = {
+  prototype: { label: '프로토타입', stage: 1 },
+  'in-dev': { label: '개발 중', stage: 2 },
+  released: { label: '출시됨', stage: 3 },
 };
 
-const NOTICE_META: Record<
-  NoticeCategory,
-  { label: string; badge: string }
-> = {
-  notice: {
-    label: '공지사항',
-    badge: 'bg-[#1E1B18] text-[#FAF6EE]',
-  },
-  patch: {
-    label: '패치노트',
-    badge: 'bg-[#3B7A57] text-white',
-  },
-  devlog: {
-    label: '개발노트',
-    badge: 'bg-[#E58E26] text-[#1E1B18]',
-  },
+const CATEGORY: Record<NoticeCategory, string> = {
+  notice: '공지사항',
+  patch: '패치노트',
+  devlog: '개발노트',
 };
 
-export default function HomePage() {
-  const [gameFilter, setGameFilter] = useState<'all' | GameStatus>('all');
-  const [noticeFilter, setNoticeFilter] = useState<'all' | NoticeCategory>('all');
-  const [selectedGame, setSelectedGame] = useState<GameItem | null>(null);
-  const [selectedNotice, setSelectedNotice] = useState<NoticeItem | null>(null);
-  const [yuzuCount, setYuzuCount] = useState<number>(0);
+const GAME_FILTERS = ['all', 'released', 'in-dev', 'prototype'] as const;
+const NOTICE_FILTERS = ['all', 'notice', 'patch', 'devlog'] as const;
 
-  const filteredGames = useMemo(() => {
-    if (gameFilter === 'all') return GAMES;
-    return GAMES.filter((g) => g.status === gameFilter);
-  }, [gameFilter]);
+type GameFilter = (typeof GAME_FILTERS)[number];
+type NoticeFilter = (typeof NOTICE_FILTERS)[number];
 
-  const filteredNotices = useMemo(() => {
-    if (noticeFilter === 'all') return NOTICES;
-    return NOTICES.filter((n) => n.category === noticeFilter);
-  }, [noticeFilter]);
+/* Several games share one illustration, so each box frames its own detail. */
+const CROPS: Record<string, { position: string; zoom: number; origin: string }> = {
+  'capybara-drop': { position: '88% 50%', zoom: 1.45, origin: '60% 88%' },
+  'capybara-snackbar': { position: '57% 50%', zoom: 1.2, origin: '50% 50%' },
+  'capybara-town': { position: '12% 50%', zoom: 1.1, origin: '40% 100%' },
+  'murim-manager': { position: '14% 50%', zoom: 1, origin: '50% 50%' },
+  'paris-hotel': { position: '50% 50%', zoom: 1, origin: '50% 50%' },
+  'hedgehog-town': { position: '68% 50%', zoom: 1.4, origin: '45% 72%' },
+  'jemmotta-tower': { position: '88% 0%', zoom: 1.7, origin: '85% 8%' },
+};
+const DEFAULT_CROP = { position: '50% 50%', zoom: 1, origin: '50% 50%' };
 
-  const yuzuMessage = useMemo(() => {
-    if (yuzuCount === 0) return '유자 버튼으로 개발진 응원하기';
-    if (yuzuCount < 5) return `유자 +${yuzuCount} · 따끈한 온천 준비 중!`;
-    if (yuzuCount < 15) return `유자 +${yuzuCount} · 카피바라가 기뻐합니다!`;
-    return `유자 +${yuzuCount} · 전설의 유자 마스터!`;
-  }, [yuzuCount]);
+/* Where each cheered yuzu lands in hero-studio.jpg, as % of the picture:
+   three balanced on the capybara's head, the rest piled on the desk. */
+const YUZU_SLOTS: [x: number, y: number][] = [
+  [37.4, 40], [37.1, 33.9], [37.6, 27.8],
+  [24.5, 75.4], [28.8, 77.2], [33.1, 78.9], [37.4, 80.4], [41.7, 81.7], [46, 82.8],
+  [26.7, 70.2], [31, 71.9], [35.3, 73.5], [39.6, 74.9], [43.9, 76.1],
+  [33.1, 66.8],
+];
+
+function yuzuMessage(count: number) {
+  if (count === 0) return '유자 버튼으로 개발진 응원하기';
+  if (count < 5) return `유자 +${count}, 따끈한 온천 준비 중!`;
+  if (count < 15) return `유자 +${count}, 카피바라가 기뻐합니다!`;
+  return `유자 +${count}, 전설의 유자 마스터!`;
+}
+
+/* White or ink, whichever stays readable on a game's accent colour. */
+function inkOn(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.3 ? '#14231c' : '#ffffff';
+}
+
+function accentVars(game: GameItem) {
+  return {
+    '--accent': game.accentColor,
+    '--on-accent': inkOn(game.accentColor),
+  } as CSSProperties;
+}
+
+/* "Game v1.0 — what changed" reads better as a small line over a headline. */
+function splitTitle(title: string) {
+  const [lead, ...rest] = title.split(' — ');
+  return rest.length ? { lead, headline: rest.join(' — ') } : { lead: null, headline: title };
+}
+
+/* "[수정] ..." lines carry their own label; pull it out into a column. */
+function splitDetail(line: string) {
+  const match = line.match(/^\[(.+?)\]\s*(.+)$/);
+  return match ? { tag: match[1], text: match[2] } : { tag: null, text: line };
+}
+
+function Yuzu({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
+      <path
+        d="M20 8c4-1 8 .4 11 3.400 3.400 3.200 5 7.600 4.300 12.300C34.300 31.500 28 37 20 37S5.700 31.500 4.700 23.700C4 19 5.600 14.600 9 11.400 12 8.400 16 7 20 8Z"
+        fill="#f6a623"
+      />
+      <path
+        d="M31 11.400c3.400 3.200 5 7.600 4.300 12.300C34.300 31.500 28 37 20 37c-5.500 0-10.200-2.600-12.900-6.800C19 33.500 30.500 27 31 11.400Z"
+        fill="#dd7f12"
+      />
+      <path d="M20 10c-.6-3 .2-5.400 2-7" fill="none" stroke="#14231c" strokeWidth="2" strokeLinecap="round" />
+      <path d="M21.500 6.500C25 2 30 2 33.500 4.500 30.500 8.800 25.500 9.500 21.500 6.500Z" fill="#2f6a4c" />
+      <g fill="#dd7f12">
+        <circle cx="13" cy="18" r="1" />
+        <circle cx="18" cy="23" r="1" />
+        <circle cx="11.500" cy="25" r="1" />
+        <circle cx="20" cy="15.500" r="1" />
+      </g>
+    </svg>
+  );
+}
+
+function Art({ game, sizes }: { game: GameItem; sizes: string }) {
+  const crop = CROPS[game.id] ?? DEFAULT_CROP;
+  return (
+    <Image
+      src={game.image}
+      alt={`${game.title} 일러스트`}
+      fill
+      sizes={sizes}
+      style={{
+        objectFit: 'cover',
+        objectPosition: crop.position,
+        transform: `scale(${crop.zoom})`,
+        transformOrigin: crop.origin,
+      }}
+    />
+  );
+}
+
+function Stage({ status }: { status: GameStatus }) {
+  return (
+    <span className="stage" aria-hidden="true">
+      {[1, 2, 3].map((n) => (
+        <i key={n} data-on={n <= STATUS[status].stage} />
+      ))}
+    </span>
+  );
+}
+
+function GameSpecs({ game }: { game: GameItem }) {
+  return (
+    <dl className="specs">
+      <div>
+        <dt>단계</dt>
+        <dd>
+          <Stage status={game.status} /> {STATUS[game.status].label}
+        </dd>
+      </div>
+      <div>
+        <dt>버전</dt>
+        <dd>{game.version}</dd>
+      </div>
+      <div>
+        <dt>장르</dt>
+        <dd>{game.genre}</dd>
+      </div>
+      <div>
+        <dt>기종</dt>
+        <dd>{game.platform.join(', ')}</dd>
+      </div>
+      <div>
+        <dt>출시</dt>
+        <dd>{game.releaseDate}</dd>
+      </div>
+    </dl>
+  );
+}
+
+function Modal({
+  labelledBy,
+  className,
+  style,
+  onClose,
+  children,
+}: {
+  labelledBy: string;
+  className: string;
+  style?: CSSProperties;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+
+  useLayoutEffect(() => {
+    const dialog = ref.current;
+    dialog?.showModal();
+    // Closing before removal hands focus back to the control that opened it.
+    return () => dialog?.close();
+  }, []);
 
   return (
-    <div className="min-h-screen studio-grid">
-      {/* Top Studio HUD */}
-      <header className="sticky top-0 z-40 border-b-2 border-[#2A241E] bg-[#FAF6EE]/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-          <a href="#" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg border-2 border-[#2A241E] bg-[#E58E26] text-[#1E1B18] shadow-[0_2px_0_#2A241E]">
-              <Gamepad2 className="h-5 w-5" />
-            </span>
-            <div>
-              <span className="font-display text-lg font-bold tracking-tight">
-                {STUDIO_INFO.name}
-              </span>
-              <span className="ml-2 hidden rounded-full border border-[#2A241E]/30 bg-[#EFE7D8] px-2 py-0.5 text-[11px] font-semibold text-[#5A5046] sm:inline-block">
-                INDIE STUDIO
-              </span>
-            </div>
-          </a>
+    <dialog
+      ref={ref}
+      className={`modal ${className}`}
+      style={style}
+      aria-labelledby={labelledBy}
+      onClose={() => {
+        if (!ref.current?.open) onClose();
+      }}
+      onClick={(e) => {
+        if (e.target === ref.current) onClose();
+      }}
+    >
+      <div className="modal-body">
+        <button type="button" className="modal-close" onClick={onClose} aria-label="닫기">
+          <X size={22} strokeWidth={2.5} aria-hidden="true" />
+        </button>
+        {children}
+      </div>
+    </dialog>
+  );
+}
 
-          <nav className="hidden items-center gap-6 text-sm font-semibold md:flex">
-            <a href="#games" className="hover:text-[#E58E26] transition-colors">
-              Games
-            </a>
-            <a href="#notices" className="hover:text-[#E58E26] transition-colors">
-              Quest Board
-            </a>
-            <a href="#about" className="hover:text-[#E58E26] transition-colors">
-              Studio
-            </a>
-            <a href="#contact" className="hover:text-[#E58E26] transition-colors">
-              Contact
-            </a>
-          </nav>
+export default function HomePage() {
+  const [gameFilter, setGameFilter] = useState<GameFilter>('all');
+  const [noticeFilter, setNoticeFilter] = useState<NoticeFilter>('all');
+  const [openBoxId, setOpenBoxId] = useState(GAMES[0].id);
+  const [selectedGame, setSelectedGame] = useState<GameItem | null>(null);
+  const [selectedNotice, setSelectedNotice] = useState<NoticeItem | null>(null);
+  const [yuzuCount, setYuzuCount] = useState(0);
 
-          <button
-            type="button"
-            onClick={() => setYuzuCount((c) => c + 1)}
-            className="game-btn flex items-center gap-1.5 rounded-full bg-[#FFFDF9] px-3 py-1.5 text-xs font-bold"
-            aria-label="Cheer RudaLabs with Yuzu"
-          >
-            <span className="text-base leading-none">🍊</span>
-            <span>{yuzuCount}</span>
-          </button>
-        </div>
+  const games = GAMES.filter((g) => gameFilter === 'all' || g.status === gameFilter);
+  const notices = NOTICES.filter((n) => noticeFilter === 'all' || n.category === noticeFilter);
+  const openBox = games.find((g) => g.id === openBoxId) ?? games[0];
+  const cheer = () => setYuzuCount((c) => c + 1);
+
+  const noticeTitle = selectedNotice && splitTitle(selectedNotice.title);
+
+  return (
+    <div className={`site ${gasoek.variable}`} id="top">
+      <header className="bar">
+        <a href="#top" className="wordmark">
+          {STUDIO_INFO.name}
+        </a>
+        <nav aria-label="주요 메뉴">
+          <a href="#games">게임</a>
+          <a href="#notices">퀘스트 보드</a>
+          <a href="#about">스튜디오</a>
+          <a href="#contact">연락처</a>
+        </nav>
+        <button
+          type="button"
+          className="counter"
+          onClick={cheer}
+          aria-label={`유자로 응원하기, 현재 ${yuzuCount}개`}
+        >
+          <Yuzu />
+          <span>{yuzuCount}</span>
+        </button>
       </header>
 
       <main>
-        {/* Hero Section */}
-        <section className="mx-auto max-w-6xl px-4 pt-10 pb-14 sm:px-6 sm:pt-14">
-          <div className="grid items-center gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-6">
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border-2 border-[#2A241E] bg-[#FFFDF9] px-3 py-1 text-xs font-bold shadow-[0_2px_0_#2A241E]">
-                <span className="h-2 w-2 rounded-full bg-[#3B7A57]" />
-                <span>SEASON 2027 · 7 PROJECTS IN MOTION</span>
-              </div>
+        <section className="hero">
+          <h1 lang="en">
+            {STUDIO_INFO.tagline.split(', ').map((part, i, all) => (
+              <span key={part}>
+                {part}
+                {i < all.length - 1 ? ', ' : ''}
+              </span>
+            ))}
+          </h1>
 
-              <h1 className="font-display text-4xl font-bold leading-[1.12] tracking-tight sm:text-5xl">
-                {STUDIO_INFO.tagline}
-              </h1>
-
-              <p className="mt-3 text-lg font-bold text-[#B86B11]">
-                {STUDIO_INFO.koreanTagline}
-              </p>
-
-              <p className="mt-4 max-w-xl text-base leading-relaxed text-[#4A4138]">
-                {STUDIO_INFO.description}
-              </p>
-
-              <div className="mt-7 flex flex-wrap items-center gap-3">
-                <a
-                  href="#games"
-                  className="game-btn inline-flex items-center gap-2 rounded-xl bg-[#E58E26] px-5 py-3 text-sm font-bold text-[#1E1B18]"
-                >
-                  <Gamepad2 className="h-4 w-4" />
-                  <span>출시 & 개발 게임 보기</span>
-                </a>
-                <a
-                  href="#notices"
-                  className="game-btn inline-flex items-center gap-2 rounded-xl bg-[#FFFDF9] px-5 py-3 text-sm font-bold text-[#1E1B18]"
-                >
-                  <ScrollText className="h-4 w-4" />
-                  <span>패치노트 & 공지사항</span>
-                </a>
-              </div>
+          <div className="hero-text">
+            <p className="hero-lead">{STUDIO_INFO.koreanTagline}</p>
+            <p>{STUDIO_INFO.description}</p>
+            <div className="cheer">
+              <p aria-live="polite">{yuzuMessage(yuzuCount)}</p>
+              <button type="button" className="key" onClick={cheer}>
+                <Yuzu />
+                유자 하나 놓기
+              </button>
             </div>
+          </div>
 
-            <div className="lg:col-span-6">
-              <div className="game-card overflow-hidden rounded-2xl p-2">
-                <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-[#2A241E]/20 bg-[#EFE7D8]">
-                  <img
-                    src="/images/hero-studio.jpg"
-                    alt="RudaLabs Indie Game Studio Diorama"
-                    className="h-full w-full object-cover"
-                  />
-                  <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between rounded-lg border-2 border-[#2A241E] bg-[#FAF6EE]/95 px-3 py-2 text-xs font-bold backdrop-blur-sm">
-                    <span className="flex items-center gap-1.5">
-                      <Sparkles className="h-3.5 w-3.5 text-[#E58E26]" />
-                      <span>{yuzuMessage}</span>
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setYuzuCount((c) => c + 1)}
-                      className="rounded-md border border-[#2A241E] bg-[#E58E26] px-2 py-0.5 text-[11px] font-bold hover:brightness-105"
-                    >
-                      +1 🍊
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
+          <div className="diorama">
+            <Image
+              src="/images/hero-studio.jpg"
+              alt="나무 책상 위 미니어처 마을, 헤드폰을 쓰고 누운 카피바라와 붓을 든 고슴도치"
+              fill
+              preload
+              sizes="(min-width: 900px) 78vw, 100vw"
+            />
+            {YUZU_SLOTS.slice(0, yuzuCount).map(([x, y], i) => {
+              const last = i === YUZU_SLOTS.length - 1;
+              return (
+                <span
+                  // Once the pile is full, the top yuzu drops again on each cheer.
+                  key={last ? `top-${yuzuCount}` : i}
+                  className="dropped"
+                  style={{ left: `${x}%`, top: `${y}%` }}
+                >
+                  <Yuzu />
+                </span>
+              );
+            })}
           </div>
         </section>
 
-        {/* Games Catalog Section */}
-        <section id="games" className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-          <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-[#B86B11]">
-                Game Archive
-              </span>
-              <h2 className="font-display mt-1 text-3xl font-bold tracking-tight">
-                루다랩스 게임 라인업
-              </h2>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              {(
-                [
-                  { id: 'all', label: `전체 (${GAMES.length})` },
-                  {
-                    id: 'released',
-                    label: `출시됨 (${GAMES.filter((g) => g.status === 'released').length})`,
-                  },
-                  {
-                    id: 'in-dev',
-                    label: `개발 중 (${GAMES.filter((g) => g.status === 'in-dev').length})`,
-                  },
-                  {
-                    id: 'prototype',
-                    label: `프로토타입 (${GAMES.filter((g) => g.status === 'prototype').length})`,
-                  },
-                ] as const
-              ).map((tab) => (
+        <section id="games" className="archive">
+          <div className="archive-head">
+            <h2>루다랩스 게임 라인업</h2>
+            <div className="tabs" role="group" aria-label="개발 단계로 거르기">
+              {GAME_FILTERS.map((id) => (
                 <button
-                  key={tab.id}
+                  key={id}
                   type="button"
-                  onClick={() => setGameFilter(tab.id)}
-                  className={`game-btn rounded-lg px-3.5 py-1.5 text-xs font-bold ${
-                    gameFilter === tab.id
-                      ? 'bg-[#1E1B18] text-[#FAF6EE]'
-                      : 'bg-[#FFFDF9] text-[#1E1B18]'
-                  }`}
+                  aria-pressed={gameFilter === id}
+                  onClick={() => setGameFilter(id)}
                 >
-                  {tab.label}
+                  {id === 'all' ? '전체' : STATUS[id].label}
+                  <b>{id === 'all' ? GAMES.length : GAMES.filter((g) => g.status === id).length}</b>
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredGames.map((game) => {
-              const status = STATUS_META[game.status];
+          <ul className="shelf">
+            {games.map((game) => {
+              const open = game.id === openBox.id;
               return (
-                <article
+                <li
                   key={game.id}
-                  className="game-card flex flex-col overflow-hidden rounded-2xl"
+                  className="box"
+                  data-open={open}
+                  data-status={game.status}
+                  style={accentVars(game)}
                 >
-                  <div className="relative aspect-video w-full overflow-hidden border-b-2 border-[#2A241E] bg-[#EFE7D8]">
-                    <img
-                      src={game.image}
-                      alt={game.title}
-                      className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
-                    />
-                    <span
-                      className={`absolute left-3 top-3 rounded-md border-2 border-[#2A241E] px-2.5 py-0.5 text-[11px] font-bold shadow-[0_2px_0_#2A241E] ${status.bg} ${status.text}`}
-                    >
-                      {status.label}
-                    </span>
-                    <span className="absolute right-3 top-3 rounded-md border border-[#2A241E] bg-[#FAF6EE]/95 px-2 py-0.5 text-[11px] font-bold text-[#1E1B18]">
-                      {game.version}
-                    </span>
-                  </div>
-
-                  <div className="flex flex-1 flex-col p-5">
-                    <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#6B5E52]">
-                      <span>{game.genre}</span>
-                      <span>{game.releaseDate}</span>
+                  <button
+                    type="button"
+                    className="spine"
+                    aria-expanded={open}
+                    onClick={() => setOpenBoxId(game.id)}
+                  >
+                    <span className="spine-title">{game.title}</span>
+                    <Stage status={game.status} />
+                  </button>
+                  {open && (
+                    <div className="cover">
+                      <div className="cover-art">
+                        <Art game={game} sizes="(min-width: 900px) 70vw, 130vw" />
+                      </div>
+                      <div className="cover-info">
+                        <h3>{game.title}</h3>
+                        <p>{game.subtitle}</p>
+                        <GameSpecs game={game} />
+                        <button type="button" className="key" onClick={() => setSelectedGame(game)}>
+                          상자 열어보기
+                        </button>
+                      </div>
                     </div>
-
-                    <h3 className="font-display mt-1.5 text-xl font-bold">
-                      {game.title}
-                    </h3>
-                    <p className="mt-1 text-sm font-medium text-[#4A4138]">
-                      {game.subtitle}
-                    </p>
-
-                    <div className="mt-4 flex flex-wrap gap-1.5">
-                      {game.platform.map((p) => (
-                        <span
-                          key={p}
-                          className="rounded-md border border-[#2A241E]/25 bg-[#F5EFE4] px-2 py-0.5 text-[11px] font-bold text-[#4A4138]"
-                        >
-                          {p}
-                        </span>
-                      ))}
-                    </div>
-
-                    <div className="mt-5 pt-3 border-t border-[#E6DEC8]">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedGame(game)}
-                        className="flex w-full items-center justify-between text-xs font-bold text-[#1E1B18] hover:text-[#B86B11]"
-                      >
-                        <span>게임 상세 & 특징 보기</span>
-                        <ChevronRight className="h-4 w-4" />
-                      </button>
-                    </div>
-                  </div>
-                </article>
+                  )}
+                </li>
               );
             })}
-          </div>
+          </ul>
         </section>
 
-        {/* Quest Board: Notices & Patch Notes */}
-        <section id="notices" className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-          <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-[#B86B11]">
-                Quest Board
-              </span>
-              <h2 className="font-display mt-1 text-3xl font-bold tracking-tight">
-                주요 공지 & 업데이트 패치노트
-              </h2>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              {(
-                [
-                  { id: 'all', label: '전체' },
-                  { id: 'notice', label: '공지사항' },
-                  { id: 'patch', label: '패치노트' },
-                  { id: 'devlog', label: '개발노트' },
-                ] as const
-              ).map((tab) => (
+        <section id="notices" className="quests">
+          <div className="quests-side">
+            <h2>퀘스트 보드</h2>
+            <p>주요 공지와 업데이트 패치노트를 이곳에 붙입니다.</p>
+            <div className="menu" role="group" aria-label="소식 종류로 거르기">
+              {NOTICE_FILTERS.map((id) => (
                 <button
-                  key={tab.id}
+                  key={id}
                   type="button"
-                  onClick={() => setNoticeFilter(tab.id)}
-                  className={`game-btn rounded-lg px-3.5 py-1.5 text-xs font-bold ${
-                    noticeFilter === tab.id
-                      ? 'bg-[#1E1B18] text-[#FAF6EE]'
-                      : 'bg-[#FFFDF9] text-[#1E1B18]'
-                  }`}
+                  aria-pressed={noticeFilter === id}
+                  onClick={() => setNoticeFilter(id)}
                 >
-                  {tab.label}
+                  <Yuzu className="cursor" />
+                  {id === 'all' ? '전체' : CATEGORY[id]}
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="space-y-3">
-            {filteredNotices.map((notice) => {
-              const meta = NOTICE_META[notice.category];
+          <ul className="log">
+            {notices.map((notice) => {
+              const { lead, headline } = splitTitle(notice.title);
+              const game = GAMES.find((g) => g.title === notice.gameTag);
               return (
-                <button
-                  key={notice.id}
-                  type="button"
-                  onClick={() => setSelectedNotice(notice)}
-                  className="game-card flex w-full flex-col items-start justify-between gap-3 rounded-xl p-4 text-left sm:flex-row sm:items-center sm:p-5"
-                >
-                  <div className="flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      {notice.pinned && (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-[#FCE8C8] px-2 py-0.5 text-[11px] font-bold text-[#9A5508]">
-                          <Pin className="h-3 w-3" />
-                          고정
-                        </span>
-                      )}
-                      <span
-                        className={`rounded-md px-2 py-0.5 text-[11px] font-bold ${meta.badge}`}
-                      >
-                        {meta.label}
+                <li key={notice.id} data-pinned={notice.pinned}>
+                  <button type="button" onClick={() => setSelectedNotice(notice)}>
+                    <span className="log-meta">
+                      <time dateTime={notice.date.replaceAll('.', '-')}>{notice.date}</time>
+                      <span>
+                        {CATEGORY[notice.category]}
+                        {notice.pinned && ' (고정)'}
                       </span>
-                      {notice.gameTag && (
-                        <span className="inline-flex items-center gap-1 rounded-md border border-[#2A241E]/25 bg-[#F5EFE4] px-2 py-0.5 text-[11px] font-bold text-[#4A4138]">
-                          <Tag className="h-3 w-3" />
-                          {notice.gameTag}
-                          {notice.version ? ` ${notice.version}` : ''}
-                        </span>
-                      )}
-                      <span className="text-xs font-medium text-[#7A6E62]">
-                        {notice.date}
+                    </span>
+                    <span className="log-text">
+                      {lead && <span className="log-lead">{lead}</span>}
+                      <strong>{headline}</strong>
+                      <span>{notice.summary}</span>
+                    </span>
+                    {game && (
+                      <span className="log-art" aria-hidden="true">
+                        <Art game={game} sizes="260px" />
                       </span>
-                    </div>
-
-                    <h3 className="mt-2 text-base font-bold text-[#1E1B18]">
-                      {notice.title}
-                    </h3>
-                    <p className="mt-1 text-sm text-[#5A5046]">
-                      {notice.summary}
-                    </p>
-                  </div>
-
-                  <span className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-[#B86B11]">
-                    <span>자세히</span>
-                    <ChevronRight className="h-4 w-4" />
-                  </span>
-                </button>
+                    )}
+                  </button>
+                </li>
               );
             })}
-          </div>
+          </ul>
         </section>
 
-        {/* Studio Philosophy */}
-        <section id="about" className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-          <div className="game-card rounded-2xl bg-[#FFFDF9] p-6 sm:p-10">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#B86B11]">
-              Studio Craft
-            </span>
-            <h2 className="font-display mt-1 text-2xl font-bold sm:text-3xl">
-              루다랩스가 게임을 만드는 방식
-            </h2>
-
-            <div className="mt-6 grid gap-6 md:grid-cols-3">
-              <div className="rounded-xl border-2 border-[#2A241E]/15 bg-[#FAF6EE] p-5">
-                <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-lg border-2 border-[#2A241E] bg-[#E58E26]">
-                  <Sparkles className="h-5 w-5" />
-                </div>
-                <h3 className="font-bold">손에 감기는 코지 감성</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-[#5A5046]">
-                  따뜻한 색감, 아기자기한 캐릭터 애니메이션, 그리고 기분 좋은
-                  피드백으로 플레이하는 순간이 편안한 게임을 만듭니다.
-                </p>
+        <section id="about" className="craft">
+          <h2>루다랩스가 게임을 만드는 방식</h2>
+          <div className="craft-steps">
+            <article>
+              <div className="craft-art">
+                <Image
+                  src="/images/hero-studio.jpg"
+                  alt="붓을 들고 웃는 고슴도치"
+                  fill
+                  sizes="(min-width: 900px) 80vw, 200vw"
+                  style={{ objectFit: 'cover', objectPosition: '64% 50%', transform: 'scale(1.9)', transformOrigin: '52% 64%' }}
+                />
               </div>
-
-              <div className="rounded-xl border-2 border-[#2A241E]/15 bg-[#FAF6EE] p-5">
-                <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-lg border-2 border-[#2A241E] bg-[#3B7A57] text-white">
-                  <Code2 className="h-5 w-5" />
-                </div>
-                <h3 className="font-bold">단단한 시스템 설계</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-[#5A5046]">
-                  Godot 4.4와 TypeScript 기반의 깔끔한 아키텍처 위에서, 오래
-                  즐겨도 질리지 않는 경제·전투·물리 밸런스를 설계합니다.
-                </p>
+              <h3>손에 감기는 코지 감성</h3>
+              <p>
+                따뜻한 색감, 아기자기한 캐릭터 애니메이션, 그리고 기분 좋은 피드백으로 플레이하는
+                순간이 편안한 게임을 만듭니다.
+              </p>
+            </article>
+            <article>
+              <div className="craft-art">
+                <Image
+                  src="/images/game-murim.jpg"
+                  alt="절벽 위에 층층이 쌓인 문파 전각"
+                  fill
+                  sizes="(min-width: 900px) 60vw, 180vw"
+                  style={{ objectFit: 'cover', objectPosition: '82% 50%', transform: 'scale(1.3)', transformOrigin: '50% 40%' }}
+                />
               </div>
-
-              <div className="rounded-xl border-2 border-[#2A241E]/15 bg-[#FAF6EE] p-5">
-                <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-lg border-2 border-[#2A241E] bg-[#1E1B18] text-white">
-                  <Bell className="h-5 w-5" />
-                </div>
-                <h3 className="font-bold">투명한 라이브 업데이트</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-[#5A5046]">
-                  모든 패치노트와 개발자 노트를 퀘스트 보드에 투명하게 공유하며
-                  플레이어와 함께 세계를 키워갑니다.
-                </p>
+              <h3>단단한 시스템 설계</h3>
+              <p>
+                Godot 4.4와 TypeScript 기반의 깔끔한 아키텍처 위에서, 오래 즐겨도 질리지 않는{' '}
+                <span className="whitespace-nowrap">경제·전투·물리</span> 밸런스를 설계합니다.
+              </p>
+            </article>
+            <article>
+              <div className="craft-art">
+                <Image
+                  src="/images/game-paris.jpg"
+                  alt="불 켜진 호텔 창가에 비친 투숙객의 그림자"
+                  fill
+                  sizes="(min-width: 900px) 90vw, 260vw"
+                  style={{ objectFit: 'cover', objectPosition: '50% 50%', transform: 'scale(2.6)', transformOrigin: '50% 51%' }}
+                />
               </div>
-            </div>
+              <h3>투명한 라이브 업데이트</h3>
+              <p>
+                모든 패치노트와 개발자 노트를 퀘스트 보드에 투명하게 공유하며 플레이어와 함께 세계를
+                키워갑니다.
+              </p>
+            </article>
           </div>
         </section>
       </main>
 
-      {/* Footer / Contact */}
-      <footer
-        id="contact"
-        className="mt-10 border-t-2 border-[#2A241E] bg-[#EFE7D8]"
-      >
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 py-10 sm:flex-row sm:items-center sm:px-6">
-          <div>
-            <div className="flex items-center gap-2">
-              <Gamepad2 className="h-5 w-5 text-[#B86B11]" />
-              <span className="font-display text-lg font-bold">
-                {STUDIO_INFO.name}
-              </span>
-            </div>
-            <p className="mt-1 text-xs text-[#5A5046]">
-              © 2027 RudaLabs. Crafted with care for indie game players.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <a
-              href={`mailto:${STUDIO_INFO.email}`}
-              className="game-btn inline-flex items-center gap-2 rounded-lg bg-[#FFFDF9] px-4 py-2 text-xs font-bold"
-            >
-              <Mail className="h-4 w-4" />
-              <span>{STUDIO_INFO.email}</span>
-            </a>
-            <a
-              href={STUDIO_INFO.github}
-              target="_blank"
-              rel="noreferrer"
-              className="game-btn inline-flex items-center gap-2 rounded-lg bg-[#1E1B18] px-4 py-2 text-xs font-bold text-[#FAF6EE]"
-            >
-              <GitBranch className="h-4 w-4" />
-              <span>GitHub</span>
-              <ExternalLink className="h-3 w-3" />
-            </a>
-          </div>
+      <footer id="contact" className="foot">
+        <p>버그 제보와 협업 문의는 메일로 보내주세요.</p>
+        <a className="foot-mail" href={`mailto:${STUDIO_INFO.email}`}>
+          {STUDIO_INFO.email}
+        </a>
+        <div className="foot-end">
+          <span>© 2027 {STUDIO_INFO.name}</span>
+          <a href={STUDIO_INFO.github} target="_blank" rel="noreferrer">
+            GitHub
+          </a>
         </div>
       </footer>
 
-      {/* Game Detail Modal */}
       {selectedGame && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setSelectedGame(null)}
+        <Modal
+          className="modal-game"
+          labelledBy="game-title"
+          style={accentVars(selectedGame)}
+          onClose={() => setSelectedGame(null)}
         >
-          <div
-            className="game-card relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl p-6"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={() => setSelectedGame(null)}
-              className="absolute right-4 top-4 rounded-lg border-2 border-[#2A241E] bg-[#FAF6EE] p-1.5 hover:bg-[#EFE7D8]"
-              aria-label="Close modal"
-            >
-              <X className="h-4 w-4" />
-            </button>
-
-            <div className="aspect-video w-full overflow-hidden rounded-xl border-2 border-[#2A241E] bg-[#EFE7D8]">
-              <img
-                src={selectedGame.image}
-                alt={selectedGame.title}
-                className="h-full w-full object-cover"
-              />
-            </div>
-
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              <span
-                className={`rounded-md border border-[#2A241E] px-2.5 py-0.5 text-xs font-bold ${STATUS_META[selectedGame.status].bg} ${STATUS_META[selectedGame.status].text}`}
-              >
-                {STATUS_META[selectedGame.status].label}
-              </span>
-              <span className="rounded-md border border-[#2A241E]/30 bg-[#F5EFE4] px-2.5 py-0.5 text-xs font-bold">
-                {selectedGame.version}
-              </span>
-              <span className="text-xs font-semibold text-[#6B5E52]">
-                {selectedGame.genre} · {selectedGame.releaseDate}
-              </span>
-            </div>
-
-            <h3 className="font-display mt-3 text-2xl font-bold">
-              {selectedGame.title}
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-[#4A4138]">
-              {selectedGame.description}
-            </p>
-
-            <div className="mt-5 rounded-xl border-2 border-[#2A241E]/15 bg-[#FAF6EE] p-4">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-[#B86B11]">
-                Key Highlights
-              </h4>
-              <ul className="mt-2 space-y-1.5 text-sm text-[#3A322B]">
+          <div className="modal-art">
+            <Image
+              src={selectedGame.image}
+              alt={`${selectedGame.title} 일러스트`}
+              fill
+              sizes="(min-width: 900px) 960px, 100vw"
+              style={{ objectFit: 'cover' }}
+            />
+          </div>
+          <div className="modal-title">
+            <h2 id="game-title">{selectedGame.title}</h2>
+            <p>{selectedGame.subtitle}</p>
+          </div>
+          <div className="modal-columns">
+            <div>
+              <p className="modal-desc">{selectedGame.description}</p>
+              <ul className="highlights">
                 {selectedGame.highlights.map((item) => (
-                  <li key={item} className="flex items-start gap-2">
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#E58E26]" />
-                    <span>{item}</span>
-                  </li>
+                  <li key={item}>{item}</li>
                 ))}
               </ul>
             </div>
+            <GameSpecs game={selectedGame} />
           </div>
-        </div>
+        </Modal>
       )}
 
-      {/* Notice / Patch Note Modal */}
-      {selectedNotice && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setSelectedNotice(null)}
+      {selectedNotice && noticeTitle && (
+        <Modal
+          className="modal-notice"
+          labelledBy="notice-title"
+          onClose={() => setSelectedNotice(null)}
         >
-          <div
-            className="game-card relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl p-6"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={() => setSelectedNotice(null)}
-              className="absolute right-4 top-4 rounded-lg border-2 border-[#2A241E] bg-[#FAF6EE] p-1.5 hover:bg-[#EFE7D8]"
-              aria-label="Close modal"
-            >
-              <X className="h-4 w-4" />
-            </button>
-
-            <div className="flex flex-wrap items-center gap-2 pr-8">
-              <span
-                className={`rounded-md px-2.5 py-0.5 text-xs font-bold ${NOTICE_META[selectedNotice.category].badge}`}
-              >
-                {NOTICE_META[selectedNotice.category].label}
-              </span>
-              {selectedNotice.gameTag && (
-                <span className="rounded-md border border-[#2A241E]/25 bg-[#F5EFE4] px-2.5 py-0.5 text-xs font-bold">
-                  {selectedNotice.gameTag}{' '}
-                  {selectedNotice.version ? selectedNotice.version : ''}
-                </span>
-              )}
-              <span className="text-xs font-medium text-[#7A6E62]">
-                {selectedNotice.date}
-              </span>
-            </div>
-
-            <h3 className="mt-3 text-xl font-bold leading-snug">
-              {selectedNotice.title}
-            </h3>
-            <p className="mt-2 text-sm text-[#5A5046]">
-              {selectedNotice.summary}
-            </p>
-
-            <div className="mt-5 rounded-xl border-2 border-[#2A241E]/15 bg-[#FAF6EE] p-4">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-[#B86B11]">
-                상세 내용
-              </h4>
-              <ul className="mt-2.5 space-y-2 text-sm leading-relaxed text-[#3A322B]">
-                {selectedNotice.details.map((line) => (
-                  <li key={line} className="flex items-start gap-2">
-                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#3B7A57]" />
-                    <span>{line}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
+          <p className="sheet-meta">
+            <span>{CATEGORY[selectedNotice.category]}</span>
+            <time dateTime={selectedNotice.date.replaceAll('.', '-')}>{selectedNotice.date}</time>
+          </p>
+          <h2 id="notice-title">
+            {noticeTitle.lead && <span>{noticeTitle.lead}</span>}
+            {noticeTitle.headline}
+          </h2>
+          <p className="modal-desc">{selectedNotice.summary}</p>
+          <ul className="changes">
+            {selectedNotice.details.map((line) => {
+              const { tag, text } = splitDetail(line);
+              return (
+                <li key={line}>
+                  {tag && <b>{tag}</b>}
+                  <span>{text}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </Modal>
       )}
     </div>
   );
