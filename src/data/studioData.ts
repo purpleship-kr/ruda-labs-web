@@ -42,7 +42,7 @@ export const STUDIO_INFO = {
 export const GAMES: GameItem[] = [
   {
     id: 'capybara-drop',
-    title: 'Capybara Drop',
+    title: 'Capybara Crush',
     subtitle: '유자향 가득한 물리 퍼즐 드롭',
     genre: 'Cozy Physics Puzzle',
     platform: ['Web', 'Mobile'],
@@ -152,7 +152,7 @@ export const GAMES: GameItem[] = [
     status: 'prototype',
     version: 'v0.3.1',
     releaseDate: '2027 TBA',
-    image: '/images/game-hedgehog-town.jpg',
+    image: '/images/game-capybara-town.jpg',
     accentColor: '#6E7F56',
     description:
       '가방에 편지를 가득 담은 고슴도치 우체부가 숲길을 나섭니다. 문을 두드리면 반가운 인사와 함께 작은 부탁이 따라오고, 지름길인 줄 알았던 샛길에는 숨겨진 수집품이 기다립니다. 배달보다 딴짓이 더 즐거워지는 숲속 탐험입니다.',
@@ -195,7 +195,7 @@ export const NOTICES: NoticeItem[] = [
     summary:
       '루다랩스의 모든 출시작과 개발 중인 프로젝트 소식을 한곳에서 확인할 수 있는 공식 스튜디오 허브가 문을 열었습니다.',
     details: [
-      '출시 게임(Capybara Drop, Capybara Snack Bar) 및 개발 중인 타이틀의 최신 버전을 한눈에 확인할 수 있습니다.',
+      '출시 게임(Capybara Crush, Capybara Snack Bar) 및 개발 중인 타이틀의 최신 버전을 한눈에 확인할 수 있습니다.',
       '앞으로 모든 주요 공지사항, 정기 패치노트, 개발자 노트(Devlog)가 이 퀘스트 보드를 통해 발행됩니다.',
       '버그 제보 및 협업 문의는 하단 Contact 섹션의 이메일을 이용해 주세요.',
     ],
@@ -203,8 +203,8 @@ export const NOTICES: NoticeItem[] = [
   {
     id: 'patch-capybara-drop-124',
     category: 'patch',
-    title: 'Capybara Drop v1.2.4 — 더 정확하게 톡, 더 시원하게 퐁!',
-    gameTag: 'Capybara Drop',
+    title: 'Capybara Crush v1.2.4 — 더 정확하게 톡, 더 시원하게 퐁!',
+    gameTag: 'Capybara Crush',
     version: 'v1.2.4',
     date: '2026.12.28',
     summary:
