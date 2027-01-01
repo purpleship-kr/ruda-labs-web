@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { Gasoek_One } from 'next/font/google';
 import { X } from 'lucide-react';
 import {
@@ -476,6 +477,7 @@ export default function HomePage() {
         </a>
         <div className="foot-end">
           <span>© 2027 {STUDIO_INFO.name}</span>
+          <Link href="/privacy">개인정보 처리방침</Link>
         </div>
       </footer>
 

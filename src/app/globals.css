@@ -712,6 +712,135 @@ body {
   font-weight: 700;
 }
 
+/* ---------- Privacy policy ---------- */
+
+.policy-head {
+  padding: clamp(20px, 3vw, 44px) var(--gutter) 0;
+  background: var(--yuzu);
+}
+
+.policy-head h1 {
+  margin-bottom: clamp(20px, 2.5vw, 36px);
+  font-size: clamp(2.5rem, 7.6vw, 7.75rem);
+  line-height: 1;
+}
+
+.langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+}
+
+.langs a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 0;
+  font-weight: 700;
+  border-bottom: 4px solid transparent;
+}
+
+.langs a:hover {
+  border-color: rgb(20 35 28 / 0.35);
+}
+
+.policy section {
+  display: grid;
+  grid-template-columns: var(--side) minmax(0, 68ch);
+  column-gap: clamp(24px, 3vw, 48px);
+  padding: clamp(48px, 6vw, 88px) var(--gutter) clamp(64px, 8vw, 120px);
+  /* Picking a language must not scroll the page down to its section. */
+  scroll-margin-top: 100vh;
+}
+
+.policy section + section {
+  border-top: 1px solid var(--rule);
+}
+
+/* One language at a time: the one in the address, Korean without one. */
+@supports selector(:has(a)) {
+  .policy section {
+    display: none;
+  }
+
+  .policy section:target,
+  .policy main:not(:has(section:target)) #ko {
+    display: grid;
+    border-top: 0;
+  }
+
+  .policy:has(#ko:target) .langs [href="#ko"],
+  .policy:has(#en:target) .langs [href="#en"],
+  .policy:has(#ja:target) .langs [href="#ja"],
+  .policy:has(#zh:target) .langs [href="#zh"],
+  .policy:has(#es:target) .langs [href="#es"],
+  .policy:has(#fr:target) .langs [href="#fr"],
+  .policy:not(:has(section:target)) .langs [href="#ko"] {
+    border-color: var(--ink);
+  }
+}
+
+.policy-side {
+  position: sticky;
+  top: 104px;
+  align-self: start;
+}
+
+.site .policy-side h2 {
+  font-size: clamp(1.75rem, 2.5vw, 2.5rem);
+}
+
+.policy .date {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.policy .sum {
+  padding: 20px 24px;
+  background: var(--yuzu);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.policy-body h3 {
+  margin: 36px 0 8px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+  font-size: 1.25rem;
+  font-weight: 900;
+  line-height: 1.4;
+}
+
+.policy-body p + p {
+  margin-top: 10px;
+}
+
+.policy-body a {
+  color: var(--leaf);
+  font-weight: 700;
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
+}
+
+.policy-body a:hover {
+  color: var(--ink);
+}
+
+@media (max-width: 899px) {
+  .policy section,
+  .policy section:target,
+  .policy main:not(:has(section:target)) #ko {
+    grid-template-columns: 1fr;
+    row-gap: 24px;
+  }
+
+  .policy-side {
+    position: static;
+  }
+}
+
 /* ---------- Modals ---------- */
 
 .modal {
