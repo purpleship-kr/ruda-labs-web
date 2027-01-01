@@ -49,7 +49,7 @@ export const GAMES: GameItem[] = [
     status: 'released',
     version: 'v1.2.4',
     releaseDate: '2026.11',
-    image: '/images/game-capybara.jpg',
+    image: '/images/game-capybara-drop.jpg',
     video: '/videos/capybara-drop.mp4',
     accentColor: '#E58E26',
     description:
@@ -128,7 +128,7 @@ export const GAMES: GameItem[] = [
     status: 'in-dev',
     version: 'v0.5.0',
     releaseDate: '2027 Q2',
-    image: '/images/game-capybara.jpg',
+    image: '/images/game-capybara-town.jpg',
     video: '/videos/capybara-town.mp4',
     accentColor: '#D48C46',
     description:
@@ -148,7 +148,7 @@ export const GAMES: GameItem[] = [
     status: 'prototype',
     version: 'v0.3.1',
     releaseDate: '2027 TBA',
-    image: '/images/hero-studio.jpg',
+    image: '/images/game-hedgehog-town.jpg',
     accentColor: '#6E7F56',
     description:
       '숲속 고슴도치 마을에서 편지를 배달하고 이웃들의 작은 부탁을 해결하며 숨겨진 수집품을 모으는 어드벤처입니다.',
@@ -166,7 +166,7 @@ export const GAMES: GameItem[] = [
     status: 'prototype',
     version: 'v0.2.0',
     releaseDate: '2027 TBA',
-    image: '/images/hero-studio.jpg',
+    image: '/images/game-jemmotta.jpg',
     accentColor: '#D9534F',
     description:
       '짧은 시간 안에 집중해서 즐길 수 있는 아케이드 타워 등반 게임. 정밀한 점프와 기믹 돌파가 핵심입니다.',
