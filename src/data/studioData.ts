@@ -152,7 +152,7 @@ export const GAMES: GameItem[] = [
     status: 'prototype',
     version: 'v0.3.1',
     releaseDate: '2027 TBA',
-    image: '/images/game-capybara-town.jpg',
+    image: '/images/game-hedgehog-town.jpg',
     accentColor: '#6E7F56',
     description:
       '가방에 편지를 가득 담은 고슴도치 우체부가 숲길을 나섭니다. 문을 두드리면 반가운 인사와 함께 작은 부탁이 따라오고, 지름길인 줄 알았던 샛길에는 숨겨진 수집품이 기다립니다. 배달보다 딴짓이 더 즐거워지는 숲속 탐험입니다.',
