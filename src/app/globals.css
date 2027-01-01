@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-noto-kr), var(--font-space), system-ui, sans-serif;
+  --font-display: var(--font-space), var(--font-noto-kr), system-ui, sans-serif;
+}
+
+body {
+  word-break: keep-all;
+}
+
+/* Tactile indie-game card & button feel */
+.game-card {
+  background: #FFFDF9;
+  border: 2px solid #2A241E;
+  box-shadow: 0 4px 0 #2A241E;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.game-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 #2A241E;
+}
+
+.game-btn {
+  border: 2px solid #2A241E;
+  box-shadow: 0 3px 0 #2A241E;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.game-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 #2A241E;
+}
+
+.game-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #2A241E;
+}
+
+/* Subtle dot-grid studio desk background */
+.studio-grid {
+  background-image: radial-gradient(#D8CFC0 1.2px, transparent 1.2px);
+  background-size: 24px 24px;
+}
