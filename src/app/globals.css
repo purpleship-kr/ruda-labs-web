@@ -764,6 +764,12 @@ body {
   aspect-ratio: 2.1;
 }
 
+/* Phone captures get a tall stage; the video sits centred at its own ratio. */
+.modal .modal-art[data-portrait] {
+  aspect-ratio: auto;
+  height: min(72dvh, 680px);
+}
+
 .modal-title {
   padding: 24px clamp(20px, 4vw, 40px);
   background: var(--accent);

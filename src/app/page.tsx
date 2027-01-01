@@ -41,13 +41,13 @@ type NoticeFilter = (typeof NOTICE_FILTERS)[number];
 
 /* Several games share one illustration, so each box frames its own detail. */
 const CROPS: Record<string, { position: string; zoom: number; origin: string }> = {
-  'capybara-drop': { position: '88% 50%', zoom: 1.45, origin: '60% 88%' },
+  'capybara-drop': { position: '65% 50%', zoom: 1, origin: '50% 50%' },
   'capybara-snackbar': { position: '57% 50%', zoom: 1.2, origin: '50% 50%' },
   'capybara-town': { position: '12% 50%', zoom: 1.1, origin: '40% 100%' },
   'murim-manager': { position: '14% 50%', zoom: 1, origin: '50% 50%' },
   'paris-hotel': { position: '50% 50%', zoom: 1, origin: '50% 50%' },
   'hedgehog-town': { position: '68% 50%', zoom: 1.4, origin: '45% 72%' },
-  'jemmotta-tower': { position: '88% 0%', zoom: 1.7, origin: '85% 8%' },
+  'jemmotta-tower': { position: '50% 50%', zoom: 1.35, origin: '50% 100%' },
 };
 const DEFAULT_CROP = { position: '50% 50%', zoom: 1, origin: '50% 50%' };
 
@@ -486,7 +486,7 @@ export default function HomePage() {
           style={accentVars(selectedGame)}
           onClose={() => setSelectedGame(null)}
         >
-          <div className="modal-art">
+          <div className="modal-art" data-portrait={selectedGame.portraitVideo}>
             {selectedGame.video ? (
               // Some clips are portrait phone captures, so fit them whole instead of cropping.
               <video

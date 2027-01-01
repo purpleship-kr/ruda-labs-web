@@ -11,6 +11,8 @@ export interface GameItem {
   releaseDate: string;
   image: string;
   video?: string;
+  /** Set when the clip is a portrait phone capture (886×1920). */
+  portraitVideo?: boolean;
   accentColor: string;
   description: string;
   highlights: string[];
@@ -51,6 +53,7 @@ export const GAMES: GameItem[] = [
     releaseDate: '2026.11',
     image: '/images/game-capybara-drop.jpg',
     video: '/videos/capybara-drop.mp4',
+    portraitVideo: true,
     accentColor: '#E58E26',
     description:
       '톡 떨어뜨리면 통통 튀고, 데굴데굴 굴러가 같은 친구를 만나면 퐁! 카피바라와 과일을 합치는 힐링 퍼즐입니다. 빗나간 줄 알았던 과일이 슬쩍 굴러가 연쇄 콤보를 터뜨리는 순간, 온천에는 유자와 소품이 하나씩 늘어납니다.',
@@ -58,7 +61,7 @@ export const GAMES: GameItem[] = [
       '통통 튀고 말랑하게 눌리다 퐁 합쳐지는 손맛',
       '계산한 한 수와 뜻밖의 행운이 함께 만드는 연쇄 콤보',
       '“딱 한 판만 더”를 부르는 주간 챌린지와 글로벌 순위표',
-      '웹에서도 모바일에서도 이어지는 말랑한 한 판',
+      '모바일로 언제든 가볍게 즐기는 말랑한 한 판',
     ],
   },
   {
@@ -72,6 +75,7 @@ export const GAMES: GameItem[] = [
     releaseDate: '2026.12',
     image: '/images/game-capybara.jpg',
     video: '/videos/capybara-snackbar.mp4',
+    portraitVideo: true,
     accentColor: '#3B7A57',
     description:
       '작은 나무 포장마차에 불이 켜지면 배고픈 동물 손님들이 하나둘 모여듭니다. 한 입 먹고 눈이 동그래지는 손님, 접시가 비어도 자리를 뜨지 않는 단골까지. 레시피를 조합하고 느긋한 카피바라 셰프들과 손발을 맞춰 마을 최고의 스낵바로 키워보세요.',
@@ -153,7 +157,7 @@ export const GAMES: GameItem[] = [
     version: 'v0.3.1',
     releaseDate: '2027 TBA',
     image: '/images/game-hedgehog-town.jpg',
-    accentColor: '#6E7F56',
+    accentColor: '#65754E',
     description:
       '가방에 편지를 가득 담은 고슴도치 우체부가 숲길을 나섭니다. 문을 두드리면 반가운 인사와 함께 작은 부탁이 따라오고, 지름길인 줄 알았던 샛길에는 숨겨진 수집품이 기다립니다. 배달보다 딴짓이 더 즐거워지는 숲속 탐험입니다.',
     highlights: [
@@ -173,7 +177,7 @@ export const GAMES: GameItem[] = [
     version: 'v0.2.0',
     releaseDate: '2027 TBA',
     image: '/images/game-jemmotta.jpg',
-    accentColor: '#D9534F',
+    accentColor: '#C94440',
     description:
       '한 발만 더 뻗으면 닿을 것 같은데, 아차! 떨어져도 웃으며 바로 다시 뛰게 되는 타워 등반 액션입니다. 얄미운 함정의 박자를 몸으로 익히고, 방금 나를 떨어뜨린 구간을 보란 듯이 넘는 짜릿함을 짧고 굵게 담았습니다.',
     highlights: [
@@ -197,7 +201,7 @@ export const NOTICES: NoticeItem[] = [
     details: [
       '출시 게임(Capybara Crush, Capybara Snack Bar) 및 개발 중인 타이틀의 최신 버전을 한눈에 확인할 수 있습니다.',
       '앞으로 모든 주요 공지사항, 정기 패치노트, 개발자 노트(Devlog)가 이 퀘스트 보드를 통해 발행됩니다.',
-      '버그 제보 및 협업 문의는 하단 Contact 섹션의 이메일을 이용해 주세요.',
+      '버그 제보 및 협업 문의는 하단 연락처 섹션의 이메일을 이용해 주세요.',
     ],
   },
   {
