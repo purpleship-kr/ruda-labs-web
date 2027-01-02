@@ -3,7 +3,7 @@ export type GameStatus = 'released' | 'in-dev' | 'prototype';
 export interface GameItem {
   id: string;
   title: string;
-  /** Global store title kept alongside Korean title for future i18n. */
+  /** Global store title: shown as the title on the English pages. */
   enTitle: string;
   subtitle: string;
   genre: string;
@@ -30,13 +30,24 @@ export interface NoticeItem {
   id: string;
   category: NoticeCategory;
   title: string;
-  gameTag?: string;
+  /** `id` of the game this is about. Ids never change, titles get translated. */
+  gameId?: string;
   date: string;
   version?: string;
   pinned?: boolean;
   summary: string;
   details: string[];
 }
+
+/* Korean is the default locale and lives in this file. The English copy is in
+   studioData.en.ts, keyed by the same ids; pages read either one through
+   getStudioContent() in studioContent.ts. */
+
+/** The translatable part of a game; everything else is shared by all locales. */
+export type GameCopy = Pick<GameItem, 'subtitle' | 'genre' | 'description' | 'highlights'>;
+
+/** The translatable part of a notice. */
+export type NoticeCopy = Pick<NoticeItem, 'title' | 'summary' | 'details'>;
 
 export const STUDIO_INFO = {
   name: 'RudaLabs',
@@ -221,7 +232,7 @@ export const NOTICES: NoticeItem[] = [
     id: 'release-jemmotta-200',
     category: 'patch',
     title: '잼못타 타워 v2.0.0 — 3D 노을 타워 풀 리뉴얼!',
-    gameTag: '잼못타 타워',
+    gameId: 'jemmotta-tower',
     version: 'v2.0.0',
     date: '2027.01.02',
     pinned: true,
@@ -252,7 +263,7 @@ export const NOTICES: NoticeItem[] = [
     id: 'patch-capybara-crush-124',
     category: 'patch',
     title: '카피바라 크러시 v1.2.4 — 더 정확하게 톡, 더 시원하게 퐁!',
-    gameTag: '카피바라 크러시',
+    gameId: 'capybara-crush',
     version: 'v1.2.4',
     date: '2026.12.28',
     summary:
@@ -268,7 +279,7 @@ export const NOTICES: NoticeItem[] = [
     id: 'patch-murim-085',
     category: 'patch',
     title: '무림 매니저 v0.8.5-beta — 한 수 앞을 읽는 비무, 연맹의 은밀한 의뢰',
-    gameTag: '무림 매니저',
+    gameId: 'murim-manager',
     version: 'v0.8.5-beta',
     date: '2026.12.22',
     summary:
@@ -283,7 +294,7 @@ export const NOTICES: NoticeItem[] = [
     id: 'devlog-paris-hotel',
     category: 'devlog',
     title: '수상한 파리 호텔 개발노트 #3 — 수상한 손님은 황혼에 체크인한다',
-    gameTag: '수상한 파리 호텔',
+    gameId: 'paris-hotel',
     date: '2026.12.15',
     summary:
       '모두가 조금씩 수상한 호텔에서 진짜 단서를 알아보는 재미는 어디에서 올까요? 추리 보드와 파리의 황혼에 담은 고민을 들려드립니다.',
@@ -298,7 +309,7 @@ export const NOTICES: NoticeItem[] = [
     id: 'patch-snackbar-110',
     category: 'patch',
     title: '카피바라 스낵바 v1.1.0 — 호호 불어 먹는 겨울 간식 개시!',
-    gameTag: '카피바라 스낵바',
+    gameId: 'capybara-snackbar',
     version: 'v1.1.0',
     date: '2026.12.05',
     summary:

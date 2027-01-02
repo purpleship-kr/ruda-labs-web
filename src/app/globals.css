@@ -141,6 +141,38 @@ body {
   text-decoration-color: currentColor;
 }
 
+/* KR / EN: a two-way switch, the current side pressed in like the counter. */
+.lang-switch {
+  display: flex;
+  height: 36px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+.lang-switch a {
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  transition: background 0.15s;
+}
+
+.lang-switch a:hover {
+  background: rgb(20 35 28 / 0.12);
+}
+
+.lang-switch a[aria-current] {
+  background: var(--ink);
+  color: var(--yuzu);
+}
+
+.lang-switch + .counter {
+  margin-left: -16px;
+}
+
 .counter {
   display: flex;
   align-items: center;
@@ -767,14 +799,15 @@ body {
   border-top: 1px solid var(--rule);
 }
 
-/* One language at a time: the one in the address, Korean without one. */
+/* One language at a time: the one in the address, or without one the page's
+   own ([data-default]: Korean on /privacy, English on /en/privacy). */
 @supports selector(:has(a)) {
   .policy section {
     display: none;
   }
 
   .policy section:target,
-  .policy main:not(:has(section:target)) #ko {
+  .policy main:not(:has(section:target)) section[data-default] {
     display: grid;
     border-top: 0;
   }
@@ -785,7 +818,7 @@ body {
   .policy:has(#zh:target) .langs [href="#zh"],
   .policy:has(#es:target) .langs [href="#es"],
   .policy:has(#fr:target) .langs [href="#fr"],
-  .policy:not(:has(section:target)) .langs [href="#ko"] {
+  .policy:not(:has(section:target)) .langs [data-default] {
     border-color: var(--ink);
   }
 }
@@ -860,7 +893,7 @@ body {
 @media (max-width: 899px) {
   .policy section,
   .policy section:target,
-  .policy main:not(:has(section:target)) #ko {
+  .policy main:not(:has(section:target)) section[data-default] {
     grid-template-columns: 1fr;
     row-gap: 24px;
   }
@@ -1572,6 +1605,11 @@ body {
   font-weight: 900;
 }
 
+/* English labels ("Improved", "Optimized") run wider than the Korean ones. */
+.changes:lang(en) b {
+  flex-basis: 92px;
+}
+
 @media (min-width: 900px) and (max-width: 1179px) {
   .box {
     flex-basis: 50px;
@@ -1614,8 +1652,16 @@ body {
     gap: 20px;
   }
 
+  .lang-switch {
+    margin-left: auto;
+  }
+
   .counter {
     margin-left: auto;
+  }
+
+  .lang-switch + .counter {
+    margin-left: 0;
   }
 
   .hero {
