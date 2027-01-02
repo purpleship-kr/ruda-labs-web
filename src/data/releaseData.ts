@@ -1,10 +1,13 @@
 /* Source of truth for /dashboard. Edit here when a version ships or a project
    is added; the page itself holds no project data. */
 
+export type WipTier = 'main' | 'polish' | 'parking';
+
 export interface ReleaseProject {
   id: string;
   name: string;
   repo: string;
+  tier: WipTier;
   platform: 'android' | 'web';
   /** Android application ID; absent for web-only projects. */
   bundleId?: string;
@@ -12,7 +15,27 @@ export interface ReleaseProject {
   githubUrl: string;
   monetization?: string;
   version?: string;
+  /** Development status worth flagging on the board, e.g. a paused project. */
+  status?: string;
+  /** Single-line next concrete action synced with root PROJECTS.md. */
+  nextAction: string;
 }
+
+export interface InfraProject {
+  id: string;
+  name: string;
+  repo: string;
+  category: string;
+  role: string;
+  nextAction: string;
+  githubUrl: string;
+}
+
+export const WIP_TIERS: Record<WipTier, { label: string; rule: string }> = {
+  main: { label: 'Main', rule: '이번 주 핵심 개발 집중 (1~2개)' },
+  polish: { label: 'Polish', rule: '스토어 메타데이터·AdMob/IAP·배포 마무리 (순차)' },
+  parking: { label: 'Parking', rule: '유지보수 또는 잠시 동결' },
+};
 
 export interface PatchNote {
   projectId: string;
@@ -31,72 +54,126 @@ function project(
 
 export const RELEASE_PROJECTS: ReleaseProject[] = [
   project({
-    id: 'capybara-crush',
-    name: 'Capybara Crush',
-    repo: 'capybara-drop-godot',
-    platform: 'android',
-    bundleId: 'com.rudalabs.capybaradrop',
-    liveUrl: 'https://capybara-drop.vercel.app',
-    monetization: 'AdMob + IAP',
-    version: 'v1.0.0',
-  }),
-  project({
-    id: 'capybara-snackbar',
-    name: 'Capybara Snackbar',
-    repo: 'capybara-snackbar-godot',
-    platform: 'android',
-    bundleId: 'com.rudalabs.capybarasnackbar',
-    liveUrl: 'https://capybara-snackbar.vercel.app',
-    monetization: 'AdMob + IAP',
-    version: 'v1.0.0',
-  }),
-  project({
-    id: 'paris-hotel',
-    name: 'Paris Hotel',
-    repo: 'paris-hotel-godot',
-    platform: 'android',
-    bundleId: 'com.rudalabs.parishotel',
-    liveUrl: 'https://paris-hotel-pi.vercel.app',
-    monetization: 'AdMob + IAP',
-    version: 'v1.0.0',
-  }),
-  project({
-    id: 'capybara-town',
-    name: 'Capybara Town',
-    repo: 'capybara-town-godot',
-    platform: 'android',
-    bundleId: 'com.rudalabs.capybaratown',
-    liveUrl: 'https://capybara-town.vercel.app',
-    monetization: 'Kids IAP unlock_all',
-    version: 'v1.0.0',
-  }),
-  project({
-    id: 'hedgehog-town',
-    name: 'Hedgehog Town',
-    repo: 'hedgehog-town-godot',
-    platform: 'android',
-    bundleId: 'com.rudalabs.hedgehogtown',
-    liveUrl: 'https://hedgehog-town.vercel.app',
-    monetization: 'Kids IAP unlock_all',
-    version: 'v1.0.0',
-  }),
-  project({
     id: 'sky-tower',
-    name: 'Skyward Tower (잼못타 타워)',
+    name: 'Skyward Tower (잼못타 3D)',
     repo: 'sky-tower-godot',
+    tier: 'main',
     platform: 'android',
     bundleId: 'co.leolee.skytower',
     liveUrl: 'https://sky-tower-two.vercel.app',
     monetization: 'AdMob + H5 + IAP',
     version: 'v2.0.0',
+    status: '개발·상용화',
+    nextAction: 'Zone 6 밸런싱 마무리 및 스토어 출시 체크리스트 점검',
+  }),
+  project({
+    id: 'capybara-crush',
+    name: 'Capybara Crush',
+    repo: 'capybara-drop-godot',
+    tier: 'polish',
+    platform: 'android',
+    bundleId: 'com.rudalabs.capybaradrop',
+    liveUrl: 'https://capybara-drop.vercel.app',
+    monetization: 'AdMob + IAP',
+    version: 'v1.0.0',
+    status: '출시 준비',
+    nextAction: 'Play Console AAB 업로드 및 AdMob 실 ID 전환',
+  }),
+  project({
+    id: 'capybara-snackbar',
+    name: 'Capybara Snack Bar',
+    repo: 'capybara-snackbar-godot',
+    tier: 'polish',
+    platform: 'android',
+    bundleId: 'com.rudalabs.capybarasnackbar',
+    liveUrl: 'https://capybara-snackbar.vercel.app',
+    monetization: 'AdMob + IAP',
+    version: 'v1.0.0',
+    status: '출시 준비',
+    nextAction: 'Play Console 스토어 메타데이터 및 실 ID 전환',
+  }),
+  project({
+    id: 'paris-hotel',
+    name: 'Suspicious Paris Hotel',
+    repo: 'paris-hotel-godot',
+    tier: 'polish',
+    platform: 'android',
+    bundleId: 'com.rudalabs.parishotel',
+    liveUrl: 'https://paris-hotel-pi.vercel.app',
+    monetization: 'AdMob + IAP',
+    version: 'v1.0.0',
+    status: '출시 준비',
+    nextAction: 'Play Console 체크리스트 점검 및 웹/모바일 QA',
+  }),
+  project({
+    id: 'capybara-town',
+    name: 'Capybara Town',
+    repo: 'capybara-town-godot',
+    tier: 'polish',
+    platform: 'android',
+    bundleId: 'com.rudalabs.capybaratown',
+    liveUrl: 'https://capybara-town.vercel.app',
+    monetization: 'Kids IAP unlock_all',
+    version: 'v1.0.0',
+    status: '출시 준비',
+    nextAction: 'capybara-town-v1 브랜치 정리 및 키즈 IAP 점검',
+  }),
+  project({
+    id: 'hedgehog-town',
+    name: 'Hedgehog Town',
+    repo: 'hedgehog-town-godot',
+    tier: 'polish',
+    platform: 'android',
+    bundleId: 'com.rudalabs.hedgehogtown',
+    liveUrl: 'https://hedgehog-town.vercel.app',
+    monetization: 'Kids IAP unlock_all',
+    version: 'v1.0.0',
+    status: '출시 준비',
+    nextAction: '미커밋 변경 정리 및 키즈 IAP 점검',
+  }),
+  project({
+    id: 'jemmotta-2d',
+    name: '잼못타 2D (잼못타 타워)',
+    repo: 'jemmotta-godot',
+    tier: 'parking',
+    platform: 'web',
+    liveUrl: 'https://jemmotta-godot.vercel.app',
+    version: 'v1.0.0',
+    status: '웹 출시 완료',
+    nextAction: '미커밋 변경 확인 후 유지보수 모드 유지',
   }),
   project({
     id: 'murim-manager',
     name: 'Murim Manager',
     repo: 'murim-manager',
+    tier: 'parking',
     platform: 'web',
     liveUrl: 'https://murim.leolee.co',
+    version: 'v0.8.5-beta',
+    status: '개발 일시정지 (Paused)',
+    nextAction: '재개 시 murim-manager/TODO.md Phase 2~3 이어서 진행',
   }),
+];
+
+export const INFRA_PROJECTS: InfraProject[] = [
+  {
+    id: 'ruda-labs-web',
+    name: 'RudaLabs Web',
+    repo: 'ruda-labs-web',
+    category: '웹 포털 / 대시보드',
+    role: '공식 홈페이지, 패치노트, /dashboard 릴리스 보드 (Single Source of Truth)',
+    nextAction: '게임 출시·버전 업 시 releaseData.ts·studioData.ts·루트 PROJECTS.md 동시 갱신',
+    githubUrl: `https://github.com/${GITHUB_OWNER}/ruda-labs-web`,
+  },
+  {
+    id: 'town-template-godot',
+    name: 'Town Template',
+    repo: 'town-template-godot',
+    category: '공통 게임 템플릿',
+    role: '타운 계열 공통 베이스 (check.sh, build_web.sh, i18n, vertex_image.mjs, new_town.sh)',
+    nextAction: 'Godot 4.8 Web CJK 폴백 폰트 패치를 템플릿에 역반영',
+    githubUrl: `https://github.com/${GITHUB_OWNER}/town-template-godot`,
+  },
 ];
 
 /* Ticked by hand on the dashboard and kept in the browser (localStorage).

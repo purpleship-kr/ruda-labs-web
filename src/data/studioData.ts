@@ -169,7 +169,7 @@ export const GAMES: GameItem[] = [
   },
   {
     id: 'jemmotta-tower',
-    title: '잼못타 타워 (Skyward Tower)',
+    title: '잼못타 타워 3D (Skyward Tower)',
     subtitle: '노을 구름 위 이끼 낀 돌탑을 오르는 3D 타워 점프 액션',
     genre: '3D Tower Platformer',
     platform: ['Mobile', 'Web'],
@@ -186,6 +186,25 @@ export const GAMES: GameItem[] = [
       '내 최고 기록 고스트 레이서, 노폴 플로우 콤보 & 고수용 지름길',
       '나선형 타워에 맞춘 스마트 3/4 자동 카메라와 공중 착지 가이드 링',
       '망토·모자·점프 트레일 커스터마이징과 데일리 챌린지 미션',
+    ],
+  },
+  {
+    id: 'jemmotta-tower-2d',
+    title: '잼못타 타워 2D',
+    subtitle: '픽셀 감성으로 즐기는 오리지널 2D 타워 등반 플랫포머',
+    genre: '2D Tower Platformer',
+    platform: ['Web'],
+    status: 'released',
+    version: 'v1.0.0',
+    releaseDate: '2026.12',
+    image: '/images/game-jemmotta.jpg',
+    accentColor: '#D97757',
+    description:
+      '잼못타 타워의 오리지널 2D 버전입니다. 정밀한 점프 타이밍과 발판 이동으로 높은 탑을 오르는 클래식 2D 플랫포머 액션을 웹에서 가볍게 즐길 수 있습니다.',
+    highlights: [
+      '오리지널 2D 도트·플랫포머 감성의 타워 등반',
+      '직관적인 점프 & 대시 조작과 빠른 재도전',
+      '웹 브라우저에서 즉시 플레이 가능한 경량 빌드',
     ],
   },
 ];

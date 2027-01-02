@@ -3,10 +3,13 @@
 import { useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import {
+  INFRA_PROJECTS,
   PATCH_NOTES,
   RELEASE_CHECKLIST,
   RELEASE_PROJECTS,
+  WIP_TIERS,
   type ReleaseProject,
+  type WipTier,
 } from '@/data/releaseData';
 
 /* ---------- Live status ---------- */
@@ -151,7 +154,18 @@ const CHECK_TOTAL = STORE_PROJECTS.length * RELEASE_CHECKLIST.length;
 export function ReleaseBoard() {
   const [pings, setPings] = useState<Record<string, Ping>>({});
   const [commits, setCommits] = useState<Record<string, CommitLoad>>({});
+  const [tierFilter, setTierFilter] = useState<WipTier | 'all'>('all');
   const done = parseDone(useSyncExternalStore(subscribe, readStored, () => ''));
+
+  const tierCounts = {
+    main: RELEASE_PROJECTS.filter((p) => p.tier === 'main').length,
+    polish: RELEASE_PROJECTS.filter((p) => p.tier === 'polish').length,
+    parking: RELEASE_PROJECTS.filter((p) => p.tier === 'parking').length,
+  };
+  const visibleProjects =
+    tierFilter === 'all'
+      ? RELEASE_PROJECTS
+      : RELEASE_PROJECTS.filter((p) => p.tier === tierFilter);
 
   const check = async (project: ReleaseProject) => {
     setPings((prev) => ({ ...prev, [project.id]: { state: 'checking' } }));
@@ -187,6 +201,17 @@ export function ReleaseBoard() {
             <div>
               <dt>프로젝트</dt>
               <dd>{RELEASE_PROJECTS.length}</dd>
+            </div>
+            <div>
+              <dt>WIP 티어</dt>
+              <dd>
+                {tierCounts.main}
+                <small> Main · </small>
+                {tierCounts.polish}
+                <small> Polish · </small>
+                {tierCounts.parking}
+                <small> Parking</small>
+              </dd>
             </div>
             <div>
               <dt>체크리스트</dt>
@@ -229,15 +254,48 @@ export function ReleaseBoard() {
 
       <main>
         <section id="projects" className="dash-projects" aria-labelledby="projects-title">
-          <h2 id="projects-title">프로젝트</h2>
+          <div className="dash-projects-bar">
+            <div>
+              <h2 id="projects-title">프로젝트</h2>
+              <p className="dash-tier-note">
+                {tierFilter === 'all'
+                  ? 'Main 1~2개 집중 · Polish 순차 출시 · Parking 대기'
+                  : `${WIP_TIERS[tierFilter].label}: ${WIP_TIERS[tierFilter].rule}`}
+              </p>
+            </div>
+            <div className="dash-filter" role="tablist" aria-label="WIP 티어 필터">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tierFilter === 'all'}
+                onClick={() => setTierFilter('all')}
+              >
+                전체 ({RELEASE_PROJECTS.length})
+              </button>
+              {(['main', 'polish', 'parking'] as const).map((tier) => (
+                <button
+                  key={tier}
+                  type="button"
+                  role="tab"
+                  aria-selected={tierFilter === tier}
+                  onClick={() => setTierFilter(tier)}
+                >
+                  {WIP_TIERS[tier].label} ({tierCounts[tier]})
+                </button>
+              ))}
+            </div>
+          </div>
           <ul>
-            {RELEASE_PROJECTS.map((project) => {
+            {visibleProjects.map((project) => {
               const p = pings[project.id];
               const state = p?.state ?? 'idle';
               const ticked = RELEASE_CHECKLIST.filter((item) => done.has(`${project.id}:${item.id}`)).length;
               return (
                 <li key={project.id} className="proj">
                   <div className="proj-id">
+                    <span className="tier-badge" data-tier={project.tier}>
+                      {WIP_TIERS[project.tier].label}
+                    </span>
                     <h3 lang="en">{project.name}</h3>
                     <dl className="proj-specs">
                       <div>
@@ -256,6 +314,12 @@ export function ReleaseBoard() {
                         <dt>버전</dt>
                         <dd>{project.version ?? '—'}</dd>
                       </div>
+                      {project.status && (
+                        <div>
+                          <dt>상태</dt>
+                          <dd>{project.status}</dd>
+                        </div>
+                      )}
                     </dl>
                   </div>
 
@@ -273,6 +337,9 @@ export function ReleaseBoard() {
                         <span className="sr-only"> — {project.name}</span>
                       </button>
                     </div>
+                    <p className="proj-next">
+                      <b>Next</b> {project.nextAction}
+                    </p>
                     <p className="proj-url">{project.liveUrl.replace('https://', '')}</p>
                     <ul className="proj-links">
                       <li>
@@ -325,6 +392,34 @@ export function ReleaseBoard() {
                 </li>
               );
             })}
+          </ul>
+        </section>
+
+        <section id="infra" className="dash-infra" aria-labelledby="infra-title">
+          <div className="dash-infra-head">
+            <h2 id="infra-title">인프라 · 공통 템플릿</h2>
+            <p>
+              공통 툴과 릴리스 메타데이터의 기준 저장소입니다. 새 게임 추가나 버전 배포 시{' '}
+              <code>releaseData.ts</code>와 루트 <code>PROJECTS.md</code>를 함께 동기화합니다.
+            </p>
+          </div>
+          <ul className="infra-list">
+            {INFRA_PROJECTS.map((infra) => (
+              <li key={infra.id} className="infra-card">
+                <span className="tier-badge" data-tier="infra">
+                  {infra.category}
+                </span>
+                <h3 lang="en">{infra.name}</h3>
+                <p className="infra-repo">{infra.repo}</p>
+                <p className="infra-role">{infra.role}</p>
+                <p className="proj-next">
+                  <b>Next</b> {infra.nextAction}
+                </p>
+                <a href={infra.githubUrl} target="_blank" rel="noreferrer">
+                  GitHub 열기
+                </a>
+              </li>
+            ))}
           </ul>
         </section>
 

@@ -27,6 +27,7 @@ export default function DashboardPage() {
         </Link>
         <nav aria-label="주요 메뉴">
           <a href="#projects">프로젝트</a>
+          <a href="#infra">인프라</a>
           <a href="#patches">패치노트</a>
           <Link href="/privacy">개인정보 처리방침</Link>
         </nav>
