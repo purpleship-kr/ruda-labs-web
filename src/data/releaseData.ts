@@ -6,6 +6,8 @@ export type WipTier = 'main' | 'polish' | 'parking';
 export interface ReleaseProject {
   id: string;
   name: string;
+  /** Concise global store title (for EN/global releases). */
+  enName: string;
   repo: string;
   tier: WipTier;
   platform: 'android' | 'web';
@@ -55,7 +57,8 @@ function project(
 export const RELEASE_PROJECTS: ReleaseProject[] = [
   project({
     id: 'sky-tower',
-    name: 'Skyward Tower (잼못타 3D)',
+    name: '잼못타 타워',
+    enName: 'Skyward Tower',
     repo: 'sky-tower-godot',
     tier: 'main',
     platform: 'android',
@@ -68,7 +71,8 @@ export const RELEASE_PROJECTS: ReleaseProject[] = [
   }),
   project({
     id: 'capybara-crush',
-    name: 'Capybara Crush',
+    name: '카피바라 크러시',
+    enName: 'Capybara Crush',
     repo: 'capybara-drop-godot',
     tier: 'polish',
     platform: 'android',
@@ -81,7 +85,8 @@ export const RELEASE_PROJECTS: ReleaseProject[] = [
   }),
   project({
     id: 'capybara-snackbar',
-    name: 'Capybara Snack Bar',
+    name: '카피바라 스낵바',
+    enName: 'Capybara Snack Bar',
     repo: 'capybara-snackbar-godot',
     tier: 'polish',
     platform: 'android',
@@ -94,7 +99,8 @@ export const RELEASE_PROJECTS: ReleaseProject[] = [
   }),
   project({
     id: 'paris-hotel',
-    name: 'Suspicious Paris Hotel',
+    name: '수상한 파리 호텔',
+    enName: 'Paris Hotel',
     repo: 'paris-hotel-godot',
     tier: 'polish',
     platform: 'android',
@@ -107,7 +113,8 @@ export const RELEASE_PROJECTS: ReleaseProject[] = [
   }),
   project({
     id: 'capybara-town',
-    name: 'Capybara Town',
+    name: '카피바라 타운',
+    enName: 'Capybara Town',
     repo: 'capybara-town-godot',
     tier: 'polish',
     platform: 'android',
@@ -120,7 +127,8 @@ export const RELEASE_PROJECTS: ReleaseProject[] = [
   }),
   project({
     id: 'hedgehog-town',
-    name: 'Hedgehog Town',
+    name: '고슴도치 타운',
+    enName: 'Hedgehog Town',
     repo: 'hedgehog-town-godot',
     tier: 'polish',
     platform: 'android',
@@ -133,7 +141,8 @@ export const RELEASE_PROJECTS: ReleaseProject[] = [
   }),
   project({
     id: 'murim-manager',
-    name: 'Murim Manager',
+    name: '무림 매니저',
+    enName: 'Murim Manager',
     repo: 'murim-manager',
     tier: 'parking',
     platform: 'web',

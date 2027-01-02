@@ -296,8 +296,12 @@ export function ReleaseBoard() {
                     <span className="tier-badge" data-tier={project.tier}>
                       {WIP_TIERS[project.tier].label}
                     </span>
-                    <h3 lang="en">{project.name}</h3>
+                    <h3>{project.name}</h3>
                     <dl className="proj-specs">
+                      <div>
+                        <dt>Global</dt>
+                        <dd lang="en">{project.enName}</dd>
+                      </div>
                       <div>
                         <dt>Repo</dt>
                         <dd>{project.repo}</dd>
@@ -438,7 +442,7 @@ export function ReleaseBoard() {
               return (
                 <li key={project.id}>
                   <p className="patch-meta">
-                    <span lang="en">{project.name}</span>
+                    <span>{project.name}</span>
                     {note && <span>{note.version}</span>}
                   </p>
                   <div>

@@ -3,6 +3,8 @@ export type GameStatus = 'released' | 'in-dev' | 'prototype';
 export interface GameItem {
   id: string;
   title: string;
+  /** Global store title kept alongside Korean title for future i18n. */
+  enTitle: string;
   subtitle: string;
   genre: string;
   platform: string[];
@@ -48,7 +50,8 @@ export const STUDIO_INFO = {
 export const GAMES: GameItem[] = [
   {
     id: 'capybara-crush',
-    title: 'Capybara Crush',
+    title: '카피바라 크러시',
+    enTitle: 'Capybara Crush',
     subtitle: '유자향 가득한 물리 퍼즐 드롭',
     genre: 'Cozy Physics Puzzle',
     platform: ['Mobile'],
@@ -72,7 +75,8 @@ export const GAMES: GameItem[] = [
   },
   {
     id: 'capybara-snackbar',
-    title: 'Capybara Snack Bar',
+    title: '카피바라 스낵바',
+    enTitle: 'Capybara Snack Bar',
     subtitle: '동물 손님들로 북적이는 심야 스낵바',
     genre: 'Cozy Tycoon',
     platform: ['Mobile'],
@@ -96,7 +100,8 @@ export const GAMES: GameItem[] = [
   },
   {
     id: 'murim-manager',
-    title: 'Murim Manager',
+    title: '무림 매니저',
+    enTitle: 'Murim Manager',
     subtitle: '문파를 경영하고 제자를 육성하는 무림 시뮬레이션',
     genre: 'Strategy / Sect Sim',
     platform: ['Mobile'],
@@ -117,7 +122,8 @@ export const GAMES: GameItem[] = [
   },
   {
     id: 'paris-hotel',
-    title: 'Suspicious Paris Hotel',
+    title: '수상한 파리 호텔',
+    enTitle: 'Paris Hotel',
     subtitle: '황혼녘 파리, 수상한 투숙객들의 비밀',
     genre: 'Cozy Mystery Sim',
     platform: ['Mobile'],
@@ -140,7 +146,8 @@ export const GAMES: GameItem[] = [
   },
   {
     id: 'capybara-town',
-    title: 'Capybara Town',
+    title: '카피바라 타운',
+    enTitle: 'Capybara Town',
     subtitle: '카피바라들과 함께 꾸미는 작은 마을',
     genre: 'Town Builder',
     platform: ['Mobile'],
@@ -162,7 +169,8 @@ export const GAMES: GameItem[] = [
   },
   {
     id: 'hedgehog-town',
-    title: 'Hedgehog Town',
+    title: '고슴도치 타운',
+    enTitle: 'Hedgehog Town',
     subtitle: '고슴도치 우체부의 숲속 마을 이야기',
     genre: 'Cozy Exploration',
     platform: ['Mobile'],
@@ -184,7 +192,8 @@ export const GAMES: GameItem[] = [
   },
   {
     id: 'jemmotta-tower',
-    title: '잼못타 타워 3D (Skyward Tower)',
+    title: '잼못타 타워',
+    enTitle: 'Skyward Tower',
     subtitle: '노을 구름 위 이끼 낀 돌탑을 오르는 3D 타워 점프 액션',
     genre: '3D Tower Platformer',
     platform: ['Mobile', 'Web'],
@@ -211,7 +220,7 @@ export const NOTICES: NoticeItem[] = [
   {
     id: 'release-jemmotta-200',
     category: 'patch',
-    title: '잼못타 타워 (Skyward Tower) v2.0.0 — 3D 노을 타워 풀 리뉴얼!',
+    title: '잼못타 타워 v2.0.0 — 3D 노을 타워 풀 리뉴얼!',
     gameTag: '잼못타 타워',
     version: 'v2.0.0',
     date: '2027.01.02',
@@ -242,8 +251,8 @@ export const NOTICES: NoticeItem[] = [
   {
     id: 'patch-capybara-crush-124',
     category: 'patch',
-    title: 'Capybara Crush v1.2.4 — 더 정확하게 톡, 더 시원하게 퐁!',
-    gameTag: 'Capybara Crush',
+    title: '카피바라 크러시 v1.2.4 — 더 정확하게 톡, 더 시원하게 퐁!',
+    gameTag: '카피바라 크러시',
     version: 'v1.2.4',
     date: '2026.12.28',
     summary:
@@ -258,8 +267,8 @@ export const NOTICES: NoticeItem[] = [
   {
     id: 'patch-murim-085',
     category: 'patch',
-    title: 'Murim Manager v0.8.5-beta — 한 수 앞을 읽는 비무, 연맹의 은밀한 의뢰',
-    gameTag: 'Murim Manager',
+    title: '무림 매니저 v0.8.5-beta — 한 수 앞을 읽는 비무, 연맹의 은밀한 의뢰',
+    gameTag: '무림 매니저',
     version: 'v0.8.5-beta',
     date: '2026.12.22',
     summary:
@@ -273,8 +282,8 @@ export const NOTICES: NoticeItem[] = [
   {
     id: 'devlog-paris-hotel',
     category: 'devlog',
-    title: 'Suspicious Paris Hotel 개발노트 #3 — 수상한 손님은 황혼에 체크인한다',
-    gameTag: 'Suspicious Paris Hotel',
+    title: '수상한 파리 호텔 개발노트 #3 — 수상한 손님은 황혼에 체크인한다',
+    gameTag: '수상한 파리 호텔',
     date: '2026.12.15',
     summary:
       '모두가 조금씩 수상한 호텔에서 진짜 단서를 알아보는 재미는 어디에서 올까요? 추리 보드와 파리의 황혼에 담은 고민을 들려드립니다.',
@@ -288,8 +297,8 @@ export const NOTICES: NoticeItem[] = [
   {
     id: 'patch-snackbar-110',
     category: 'patch',
-    title: 'Capybara Snack Bar v1.1.0 — 호호 불어 먹는 겨울 간식 개시!',
-    gameTag: 'Capybara Snack Bar',
+    title: '카피바라 스낵바 v1.1.0 — 호호 불어 먹는 겨울 간식 개시!',
+    gameTag: '카피바라 스낵바',
     version: 'v1.1.0',
     date: '2026.12.05',
     summary:
