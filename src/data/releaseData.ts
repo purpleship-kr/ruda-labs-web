@@ -81,6 +81,16 @@ export const RELEASE_PROJECTS: ReleaseProject[] = [
     version: 'v1.0.0',
   }),
   project({
+    id: 'sky-tower',
+    name: 'Skyward Tower (잼못타 타워)',
+    repo: 'sky-tower-godot',
+    platform: 'android',
+    bundleId: 'co.leolee.skytower',
+    liveUrl: 'https://sky-tower-two.vercel.app',
+    monetization: 'AdMob + H5 + IAP',
+    version: 'v2.0.0',
+  }),
+  project({
     id: 'murim-manager',
     name: 'Murim Manager',
     repo: 'murim-manager',
@@ -100,6 +110,16 @@ export const RELEASE_CHECKLIST = [
 
 /* Newest first per project. Add an entry whenever a build ships. */
 export const PATCH_NOTES: PatchNote[] = [
+  {
+    projectId: 'sky-tower',
+    version: 'v2.0.0',
+    title: '3D 노을 타워 풀 리뉴얼 & 상용화 빌드',
+    changes: [
+      '3D 테마 타워 3종(노을·오로라·폭풍) + 무한 하늘 탑 + 데일리 미션 구현',
+      '고스트 레이서, 플로우 콤보, 점프 트레일 상점 및 스마트 3/4 카메라 적용',
+      'Godot 4.8 업그레이드, 6단계 바람 밸런스 완화, 스토어 에셋 60장+트레일러 완성',
+    ],
+  },
   {
     projectId: 'capybara-crush',
     version: 'v1.0.0',

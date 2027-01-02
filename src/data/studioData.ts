@@ -169,27 +169,45 @@ export const GAMES: GameItem[] = [
   },
   {
     id: 'jemmotta-tower',
-    title: '잼못타 타워',
-    subtitle: '끝없이 오르는 손맛 가득한 타워 액션',
-    genre: 'Arcade / Tower',
-    platform: ['Mobile'],
-    status: 'prototype',
-    version: 'v0.2.0',
-    releaseDate: '2027 TBA',
+    title: '잼못타 타워 (Skyward Tower)',
+    subtitle: '노을 구름 위 이끼 낀 돌탑을 오르는 3D 타워 점프 액션',
+    genre: '3D Tower Platformer',
+    platform: ['Mobile', 'Web'],
+    status: 'released',
+    version: 'v2.0.0',
+    releaseDate: '2027.01',
     image: '/images/game-jemmotta.jpg',
+    video: '/videos/jemmotta-tower.mp4',
     accentColor: '#C94440',
     description:
-      '한 발만 더 뻗으면 닿을 것 같은데, 아차! 떨어져도 웃으며 바로 다시 뛰게 되는 타워 등반 액션입니다. 얄미운 함정의 박자를 몸으로 익히고, 방금 나를 떨어뜨린 구간을 보란 듯이 넘는 짜릿함을 짧고 굵게 담았습니다.',
+      '붉은 망토를 두른 모험가가 노을 구름 위로 솟은 고대 돌탑을 오릅니다. 회전 스위퍼, 무너지는 다리, 상승 기류를 넘어 정상을 향해 뛰어오르세요. 내 최고 기록 고스트와 나란히 달리며 한 번의 실수도 없이 콤보를 이어가는 3D 타워 등반 액션입니다.',
     highlights: [
-      '아슬아슬한 발판 끝에 딱 착지하는 정밀 점프의 쾌감',
-      '아쉬워할 틈도 없이 다시 뛰는 즉시 재도전',
-      '층마다 새로운 수법으로 허를 찌르는 함정과 보스',
-      '어제의 나와 겨루는 스피드런 타이머',
+      '노을 돌탑 · 별빛 오로라 첨탑 · 황금 폭풍 유적 3종 테마 & 무한 하늘 탑',
+      '내 최고 기록 고스트 레이서, 노폴 플로우 콤보 & 고수용 지름길',
+      '나선형 타워에 맞춘 스마트 3/4 자동 카메라와 공중 착지 가이드 링',
+      '망토·모자·점프 트레일 커스터마이징과 데일리 챌린지 미션',
     ],
   },
 ];
 
 export const NOTICES: NoticeItem[] = [
+  {
+    id: 'release-jemmotta-200',
+    category: 'patch',
+    title: '잼못타 타워 (Skyward Tower) v2.0.0 — 3D 노을 타워 풀 리뉴얼!',
+    gameTag: '잼못타 타워',
+    version: 'v2.0.0',
+    date: '2027.01.02',
+    pinned: true,
+    summary:
+      '2D 프로토타입에서 풀 3D 노을 하늘 타워로 완전히 새롭게 태어났습니다. 테마 타워 3종, 무한 하늘 탑, 고스트 레이서와 스마트 3/4 카메라를 지금 바로 만나보세요.',
+    details: [
+      '[신규] 노을 돌탑 · 별빛 오로라 첨탑 · 황금 폭풍 유적 3종 테마 타워와 무한 하늘 탑(Endless)을 추가했습니다.',
+      '[신규] 내 최고 기록 고스트 레이서, 노폴 플로우 콤보, 고수용 지름길 및 망토·점프 트레일 상점을 구현했습니다.',
+      '[개선] 나선형 타워에 최적화된 3/4 자동 추적 카메라, 공중 착지 가이드 링, 6단계 바람 물리 밸런싱을 적용했습니다.',
+      '[최적화] WebGL 0-히치 배칭 렌더링과 Godot 4.8 업그레이드로 웹·모바일 모두 매끄러운 60fps 플레이를 지원합니다.',
+    ],
+  },
   {
     id: 'notice-studio-open',
     category: 'notice',
