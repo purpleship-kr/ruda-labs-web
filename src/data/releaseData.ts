@@ -132,17 +132,6 @@ export const RELEASE_PROJECTS: ReleaseProject[] = [
     nextAction: 'Play Console 키즈(가족 정책) 등록 및 AAB 업로드',
   }),
   project({
-    id: 'jemmotta-2d',
-    name: '잼못타 2D (잼못타 타워)',
-    repo: 'jemmotta-godot',
-    tier: 'parking',
-    platform: 'web',
-    liveUrl: 'https://jemmotta-godot.vercel.app',
-    version: 'v1.0.0',
-    status: '웹 출시 완료',
-    nextAction: '미커밋 변경 확인 후 유지보수 모드 유지',
-  }),
-  project({
     id: 'murim-manager',
     name: 'Murim Manager',
     repo: 'murim-manager',
