@@ -10,6 +10,10 @@ export interface GameItem {
   version: string;
   releaseDate: string;
   image: string;
+  /** Square app icon in /public/icons (1024×1024). */
+  icon?: string;
+  /** Where the web build is played. */
+  url?: string;
   video?: string;
   /** Set when the clip is a portrait phone capture (886×1920). */
   portraitVideo?: boolean;
@@ -43,7 +47,7 @@ export const STUDIO_INFO = {
 
 export const GAMES: GameItem[] = [
   {
-    id: 'capybara-drop',
+    id: 'capybara-crush',
     title: 'Capybara Crush',
     subtitle: '유자향 가득한 물리 퍼즐 드롭',
     genre: 'Cozy Physics Puzzle',
@@ -52,6 +56,8 @@ export const GAMES: GameItem[] = [
     version: 'v1.2.4',
     releaseDate: '2026.11',
     image: '/images/game-capybara-drop.jpg',
+    icon: '/icons/capybara-crush.png',
+    url: 'https://capybara-crush.leolee.co',
     video: '/videos/capybara-drop.mp4',
     portraitVideo: true,
     accentColor: '#E58E26',
@@ -74,6 +80,8 @@ export const GAMES: GameItem[] = [
     version: 'v1.1.0',
     releaseDate: '2026.12',
     image: '/images/game-capybara.jpg',
+    icon: '/icons/capybara-snackbar.png',
+    url: 'https://capybara-snackbar.leolee.co',
     video: '/videos/capybara-snackbar.mp4',
     portraitVideo: true,
     accentColor: '#3B7A57',
@@ -96,6 +104,7 @@ export const GAMES: GameItem[] = [
     version: 'v0.8.5-beta',
     releaseDate: '2027 Q1',
     image: '/images/game-murim.jpg',
+    url: 'https://murim.leolee.co',
     accentColor: '#C0392B',
     description:
       '남은 것은 낡은 현판과 제자 몇 명뿐. 몰락한 소문파의 장문인이 되어 인재를 찾고 무공을 전수하며 강호에 다시 이름을 알리세요. 비무장에서는 상대의 다음 초식을 읽는 쪽이 이깁니다. 지금 몰아칠지, 내공을 아끼며 한 수 기다릴지 결정은 당신의 몫입니다.',
@@ -116,6 +125,8 @@ export const GAMES: GameItem[] = [
     version: 'v0.6.2',
     releaseDate: '2027 Q2',
     image: '/images/game-paris.jpg',
+    icon: '/icons/paris-hotel.png',
+    url: 'https://paris-hotel.leolee.co',
     video: '/videos/paris-hotel.mp4',
     accentColor: '#5B4B8A',
     description:
@@ -137,6 +148,8 @@ export const GAMES: GameItem[] = [
     version: 'v0.5.0',
     releaseDate: '2027 Q2',
     image: '/images/game-capybara-town.jpg',
+    icon: '/icons/capybara-town.png',
+    url: 'https://capybara-town.leolee.co',
     video: '/videos/capybara-town.mp4',
     accentColor: '#D48C46',
     description:
@@ -157,6 +170,8 @@ export const GAMES: GameItem[] = [
     version: 'v0.3.1',
     releaseDate: '2027 TBA',
     image: '/images/game-hedgehog-town.jpg',
+    icon: '/icons/hedgehog-town.png',
+    url: 'https://hedgehog-town.leolee.co',
     accentColor: '#65754E',
     description:
       '가방에 편지를 가득 담은 고슴도치 우체부가 숲길을 나섭니다. 문을 두드리면 반가운 인사와 함께 작은 부탁이 따라오고, 지름길인 줄 알았던 샛길에는 숨겨진 수집품이 기다립니다. 배달보다 딴짓이 더 즐거워지는 숲속 탐험입니다.',
@@ -177,6 +192,8 @@ export const GAMES: GameItem[] = [
     version: 'v2.0.0',
     releaseDate: '2027.01',
     image: '/images/game-jemmotta.jpg',
+    icon: '/icons/sky-tower.png',
+    url: 'https://sky-tower.leolee.co',
     video: '/videos/jemmotta-tower.mp4',
     accentColor: '#C94440',
     description:
@@ -242,7 +259,7 @@ export const NOTICES: NoticeItem[] = [
     ],
   },
   {
-    id: 'patch-capybara-drop-124',
+    id: 'patch-capybara-crush-124',
     category: 'patch',
     title: 'Capybara Crush v1.2.4 — 더 정확하게 톡, 더 시원하게 퐁!',
     gameTag: 'Capybara Crush',

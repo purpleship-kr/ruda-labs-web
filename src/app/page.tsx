@@ -42,7 +42,7 @@ type NoticeFilter = (typeof NOTICE_FILTERS)[number];
 
 /* Several games share one illustration, so each box frames its own detail. */
 const CROPS: Record<string, { position: string; zoom: number; origin: string }> = {
-  'capybara-drop': { position: '65% 50%', zoom: 1, origin: '50% 50%' },
+  'capybara-crush': { position: '65% 50%', zoom: 1, origin: '50% 50%' },
   'capybara-snackbar': { position: '57% 50%', zoom: 1.2, origin: '50% 50%' },
   'capybara-town': { position: '12% 50%', zoom: 1.1, origin: '40% 100%' },
   'murim-manager': { position: '14% 50%', zoom: 1, origin: '50% 50%' },
@@ -135,6 +135,12 @@ function Art({ game, sizes }: { game: GameItem; sizes: string }) {
       }}
     />
   );
+}
+
+function AppIcon({ game, size }: { game: GameItem; size: number }) {
+  if (!game.icon) return null;
+  // Decorative: the title always sits right next to it.
+  return <Image className="app-icon" src={game.icon} alt="" width={size} height={size} />;
 }
 
 function Stage({ status }: { status: GameStatus }) {
@@ -350,6 +356,7 @@ export default function HomePage() {
                         <Art game={game} sizes="(min-width: 900px) 70vw, 130vw" />
                       </div>
                       <div className="cover-info">
+                        <AppIcon game={game} size={72} />
                         <h3>{game.title}</h3>
                         <p>{game.subtitle}</p>
                         <GameSpecs game={game} />
@@ -513,8 +520,11 @@ export default function HomePage() {
             )}
           </div>
           <div className="modal-title">
-            <h2 id="game-title">{selectedGame.title}</h2>
-            <p>{selectedGame.subtitle}</p>
+            <AppIcon game={selectedGame} size={88} />
+            <div>
+              <h2 id="game-title">{selectedGame.title}</h2>
+              <p>{selectedGame.subtitle}</p>
+            </div>
           </div>
           <div className="modal-columns">
             <div>
@@ -525,7 +535,14 @@ export default function HomePage() {
                 ))}
               </ul>
             </div>
-            <GameSpecs game={selectedGame} />
+            <div>
+              <GameSpecs game={selectedGame} />
+              {selectedGame.url && (
+                <a className="key play" href={selectedGame.url} target="_blank" rel="noreferrer">
+                  웹에서 플레이
+                </a>
+              )}
+            </div>
           </div>
         </Modal>
       )}

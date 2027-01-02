@@ -9,9 +9,9 @@ const gasoek = Gasoek_One({
   variable: '--font-gasoek',
 });
 
-const title = '개인정보 처리방침 · Privacy Policy | Capybara Crush';
+const title = '개인정보 처리방침 · Privacy Policy | RudaLabs';
 const description =
-  'Capybara Crush 개인정보 처리방침: 앱의 Google AdMob 광고와 인앱결제 안내. Privacy policy of Capybara Crush: Google AdMob ads and in-app purchases in the mobile apps.';
+  'RudaLabs 게임 개인정보 처리방침: 광고 없는 키즈 앱과 Google AdMob 광고·인앱결제가 있는 일반 이용자용 앱 안내. Privacy policy of RudaLabs games: ad-free kids apps, and general audience apps with Google AdMob ads and in-app purchases.';
 
 export const metadata: Metadata = {
   title,
@@ -23,8 +23,44 @@ export const metadata: Metadata = {
 /* The apps open this page as /privacy#en, /privacy#ja, ... so the language is
    picked by the address alone (see ".policy" in globals.css): no script, Korean
    without a hash, and all six shown in browsers without :has().
-   It promises what the apps' ad config does (no personalized ads, not directed
-   to children): change both together. */
+   It promises what the apps' ad config does: change both together.
+   - Kids apps: no ads at all, one unlock_all purchase behind a Parental Gate.
+   - General audience apps: AdMob with non-personalized ads, plus IAP. */
+const KIDS_APPS = 'Capybara Town, Hedgehog Town';
+const GENERAL_APPS = 'Capybara Crush, Capybara Snack Bar, Suspicious Paris Hotel, Skyward Tower';
+
+function Audiences({
+  heading,
+  kids,
+  general,
+}: {
+  heading: string;
+  kids: [label: string, text: string];
+  general: [label: string, text: string];
+}) {
+  return (
+    <>
+      <h3>{heading}</h3>
+      <dl className="audiences">
+        <div>
+          <dt>{kids[0]}</dt>
+          <dd>
+            <b lang="en">{KIDS_APPS}</b>
+            {kids[1]}
+          </dd>
+        </div>
+        <div>
+          <dt>{general[0]}</dt>
+          <dd>
+            <b lang="en">{GENERAL_APPS}</b>
+            {general[1]}
+          </dd>
+        </div>
+      </dl>
+    </>
+  );
+}
+
 const LANGUAGES = [
   { id: 'ko', lang: 'ko', label: '한국어' },
   { id: 'en', lang: 'en', label: 'English' },
@@ -51,7 +87,7 @@ export default function PrivacyPage() {
 
       <div className="policy-head">
         <p className="hero-lead">개인정보 처리방침 · Privacy Policy</p>
-        <h1 lang="en">Capybara Crush</h1>
+        <h1 lang="en">{STUDIO_INFO.name} Games</h1>
         <nav className="langs" aria-label="Language">
           {LANGUAGES.map(({ id, lang, label }) => (
             <a key={id} href={`#${id}`} lang={lang}>
@@ -65,10 +101,15 @@ export default function PrivacyPage() {
         <section id="ko" lang="ko">
           <div className="policy-side">
             <h2>개인정보 처리방침</h2>
-            <p className="date">시행일: 2027년 1월 1일</p>
+            <p className="date">시행일: 2027년 1월 2일</p>
           </div>
           <div className="policy-body">
-            <p className="sum">모바일 앱은 Google AdMob 광고를 보여 주고 인앱결제를 제공합니다. 웹 버전에는 광고도 결제도 없습니다. 회원가입은 없으며, 게임 기록은 기기에만 저장됩니다.</p>
+            <p className="sum">일반 이용자용 앱은 Google AdMob 광고를 보여 주고 인앱결제를 제공합니다. 키즈 앱에는 광고가 없고, 보호자 확인을 거쳐야 하는 인앱결제 하나만 있습니다. 웹 버전에는 광고도 결제도 없습니다. 회원가입은 없으며, 게임 기록은 기기에만 저장됩니다.</p>
+            <Audiences
+              heading="키즈 앱과 일반 이용자용 앱"
+              kids={['키즈 앱', '어린이를 위한 앱입니다. 광고가 전혀 나오지 않으므로 행동 기반(맞춤형) 광고도 없고, 아래 3항은 적용되지 않습니다. 인앱결제는 모든 콘텐츠를 한 번에 여는 상품(unlock_all) 하나뿐이며, 보호자 확인(Parental Gate)을 통과해야 구매 화면이 열립니다.']}
+              general={['일반 이용자용 앱', '모든 연령이 즐길 수 있지만 어린이를 주 대상으로 하지 않는 앱입니다. Google AdMob 광고(3항)와 인앱결제(4항)가 있습니다.']}
+            />
             <h3>1. RUDA LABS가 수집하는 정보</h3>
             <p>RUDA LABS는 회원 계정, 분석 도구, 게임 기록용 서버를 운영하지 않으며 이름, 연락처, 사진, 정확한 위치를 요청하지 않습니다. 이메일로 문의하시면 그 주소와 내용은 답변하는 데에만 사용합니다. 모바일 앱에서는 아래의 광고 업체와 앱 스토어가 정보를 직접 처리합니다.</p>
             <h3>2. 기기에 저장되는 게임 기록</h3>
@@ -81,7 +122,7 @@ export default function PrivacyPage() {
             <h3>5. 웹 버전 접속 처리</h3>
             <p>웹 버전은 Vercel의 호스팅 서비스로 제공됩니다. 페이지를 전송하고 보안을 유지하는 과정에서 호스팅 업체가 IP 주소, 브라우저 종류 등 기본 접속 정보를 처리할 수 있습니다. RUDA LABS는 이 정보로 이용자를 식별하거나 추적하지 않습니다.</p>
             <h3>6. 어린이의 개인정보</h3>
-            <p>이 게임은 모든 연령이 즐길 수 있는 일반 이용자용 게임이며, 만 14세 미만 어린이를 주 대상으로 하지 않습니다. RUDA LABS는 어린이의 개인정보를 알면서 수집하지 않습니다. 자녀의 정보에 관해 궁금한 점이 있으면 아래 주소로 연락해 주세요. 채팅처럼 다른 이용자와 소통하는 기능은 없습니다.</p>
+            <p>Capybara Town과 Hedgehog Town은 어린이를 위한 키즈 앱으로, 광고가 없고 하나뿐인 인앱결제는 보호자 확인을 거쳐야 합니다. 그 밖의 앱은 모든 연령이 즐길 수 있는 일반 이용자용 게임이며, 만 14세 미만 어린이를 주 대상으로 하지 않습니다. RUDA LABS는 어느 앱에서도 어린이의 개인정보를 알면서 수집하지 않습니다. 자녀의 정보에 관해 궁금한 점이 있으면 아래 주소로 연락해 주세요. 채팅처럼 다른 이용자와 소통하는 기능은 없습니다.</p>
             <h3>7. 이용자의 권리, 방침의 변경과 문의</h3>
             <p>개인정보의 열람, 정정, 삭제를 요청하거나 궁금한 점을 물어보시려면 <a href="mailto:support@rudalabs.com">support@rudalabs.com</a>으로 연락해 주세요. 내용이 바뀌면 이 페이지에 새 시행일과 함께 알려 드립니다.</p>
           </div>
@@ -89,10 +130,15 @@ export default function PrivacyPage() {
         <section id="en" lang="en">
           <div className="policy-side">
             <h2>Privacy Policy</h2>
-            <p className="date">Effective date: January 1, 2027</p>
+            <p className="date">Effective date: January 2, 2027</p>
           </div>
           <div className="policy-body">
-            <p className="sum">The mobile apps show ads through Google AdMob and offer in-app purchases. The web version has neither. There are no accounts, and your game progress stays on your device.</p>
+            <p className="sum">The general audience apps show ads through Google AdMob and offer in-app purchases. The kids apps show no ads and have a single purchase behind a parental gate. The web version has neither ads nor purchases. There are no accounts, and your game progress stays on your device.</p>
+            <Audiences
+              heading="Kids apps and general audience apps"
+              kids={['Kids apps', 'Made for children. They show no ads at all, so there is no behavioral (interest-based) advertising and section 3 does not apply. The only in-app purchase is a one-time unlock of all content (unlock_all), and the purchase screen opens only after a parental gate.']}
+              general={['General audience apps', 'Suitable for all ages but not directed to children. They show Google AdMob ads (section 3) and offer in-app purchases (section 4).']}
+            />
             <h3>1. Information RUDA LABS collects</h3>
             <p>RUDA LABS runs no player accounts, no analytics and no server for game progress, and never asks for your name, contacts, photos or precise location. If you write to us, we use your email address and message only to answer you. In the mobile apps, the ad provider and the app stores described below process information themselves.</p>
             <h3>2. Game progress stored on your device</h3>
@@ -105,7 +151,7 @@ export default function PrivacyPage() {
             <h3>5. Connections to the web version</h3>
             <p>The web version is hosted by Vercel. To deliver the page and keep it secure, the hosting provider may process basic connection data, such as IP address and browser type. RUDA LABS does not use this data to identify or track anyone.</p>
             <h3>6. Children&apos;s privacy</h3>
-            <p>This is a game for a general audience. It is suitable for all ages but not directed to children under 13. RUDA LABS does not knowingly collect personal information from children. If you have a question about your child&apos;s information, please write to the address below. There is no chat or other way to contact other players.</p>
+            <p>Capybara Town and Hedgehog Town are kids apps: they show no ads, and their one purchase sits behind a parental gate. The other apps are games for a general audience, suitable for all ages but not directed to children under 13. RUDA LABS does not knowingly collect personal information from children in any of its apps. If you have a question about your child&apos;s information, please write to the address below. There is no chat or other way to contact other players.</p>
             <h3>7. Your rights, changes and contact</h3>
             <p>To ask for access to, correction or deletion of personal information, or to ask a question, write to <a href="mailto:support@rudalabs.com">support@rudalabs.com</a>. If this policy changes, we will post the new version on this page with a new effective date.</p>
           </div>
@@ -113,10 +159,15 @@ export default function PrivacyPage() {
         <section id="ja" lang="ja">
           <div className="policy-side">
             <h2>プライバシーポリシー</h2>
-            <p className="date">施行日：2027年1月1日</p>
+            <p className="date">施行日：2027年1月2日</p>
           </div>
           <div className="policy-body">
-            <p className="sum">モバイルアプリではGoogle AdMobの広告を表示し、アプリ内課金を提供します。ウェブ版には広告も課金もありません。会員登録はなく、ゲームの記録はお使いの端末にのみ保存されます。</p>
+            <p className="sum">一般向けアプリではGoogle AdMobの広告を表示し、アプリ内課金を提供します。キッズ向けアプリには広告がなく、課金は保護者確認が必要な1つだけです。ウェブ版には広告も課金もありません。会員登録はなく、ゲームの記録はお使いの端末にのみ保存されます。</p>
+            <Audiences
+              heading="キッズ向けアプリと一般向けアプリ"
+              kids={['キッズ向けアプリ', 'お子さま向けのアプリです。広告は一切表示しないため、行動ターゲティング広告（興味・関心に基づく広告）もなく、第3項は適用されません。アプリ内課金は、すべてのコンテンツを一度に開放する商品（unlock_all）1つだけで、保護者確認（ペアレンタルゲート）を通過しないと購入画面は開きません。']}
+              general={['一般向けアプリ', '幅広い年齢の方が楽しめますが、お子さまを主な対象としたものではありません。Google AdMobの広告（第3項）とアプリ内課金（第4項）があります。']}
+            />
             <h3>1. RUDA LABSが収集する情報</h3>
             <p>RUDA LABSは会員アカウント、分析ツール、ゲーム記録用のサーバーを運営しておらず、名前、連絡先、写真、正確な位置情報を求めることはありません。メールでお問い合わせいただいた場合、メールアドレスと内容は返信のためにのみ使用します。モバイルアプリでは、以下の広告会社とアプリストアが情報を直接処理します。</p>
             <h3>2. 端末に保存されるゲームの記録</h3>
@@ -129,7 +180,7 @@ export default function PrivacyPage() {
             <h3>5. ウェブ版への接続</h3>
             <p>ウェブ版はVercelのホスティングサービスで提供されています。ページの配信と安全の維持のために、ホスティング事業者がIPアドレスやブラウザの種類などの基本的な接続情報を処理することがあります。RUDA LABSがこの情報で利用者を特定したり追跡したりすることはありません。</p>
             <h3>6. お子さまのプライバシー</h3>
-            <p>このゲームは幅広い年齢の方に向けた一般向けのゲームで、13歳未満のお子さまを主な対象としたものではありません。RUDA LABSが、お子さまの個人情報をそれと知りながら収集することはありません。お子さまの情報についてのご質問は、下記のアドレスまでご連絡ください。チャットなど、ほかの利用者と連絡を取る機能はありません。</p>
+            <p>Capybara TownとHedgehog Townはお子さま向けのキッズアプリで、広告はなく、1つだけの課金には保護者確認が必要です。そのほかのアプリは幅広い年齢の方に向けた一般向けのゲームで、13歳未満のお子さまを主な対象としたものではありません。RUDA LABSが、いずれのアプリでも、お子さまの個人情報をそれと知りながら収集することはありません。お子さまの情報についてのご質問は、下記のアドレスまでご連絡ください。チャットなど、ほかの利用者と連絡を取る機能はありません。</p>
             <h3>7. 利用者の権利、変更とお問い合わせ</h3>
             <p>個人情報の開示、訂正、削除のご請求やご質問は、<a href="mailto:support@rudalabs.com">support@rudalabs.com</a> までご連絡ください。内容が変わる場合は、新しい施行日とともにこのページでお知らせします。</p>
           </div>
@@ -137,10 +188,15 @@ export default function PrivacyPage() {
         <section id="zh" lang="zh-CN">
           <div className="policy-side">
             <h2>隐私政策</h2>
-            <p className="date">生效日期：2027年1月1日</p>
+            <p className="date">生效日期：2027年1月2日</p>
           </div>
           <div className="policy-body">
-            <p className="sum">移动应用通过 Google AdMob 展示广告，并提供应用内购买。网页版既没有广告，也没有购买。游戏无需注册账号，游戏记录只保存在您的设备上。</p>
+            <p className="sum">面向一般大众的应用通过 Google AdMob 展示广告，并提供应用内购买。儿童应用没有广告，只有一项须经家长验证的应用内购买。网页版既没有广告，也没有购买。游戏无需注册账号，游戏记录只保存在您的设备上。</p>
+            <Audiences
+              heading="儿童应用与面向一般大众的应用"
+              kids={['儿童应用', '专为儿童设计的应用。完全不展示广告，因此不存在基于行为（兴趣）的广告，第 3 条不适用。应用内购买只有一项：一次性解锁全部内容（unlock_all），并且须通过家长验证（Parental Gate）才能打开购买页面。']}
+              general={['面向一般大众的应用', '适合各年龄段，但并非专门针对儿童。包含 Google AdMob 广告（第 3 条）和应用内购买（第 4 条）。']}
+            />
             <h3>1. RUDA LABS 收集的信息</h3>
             <p>RUDA LABS 不设玩家账号，不使用分析工具，也没有保存游戏记录的服务器，不会索取您的姓名、联系人、照片或精确位置。如果您给我们发送邮件，我们只会将您的邮箱地址和邮件内容用于回复。在移动应用中，下述广告服务商和应用商店会自行处理相关信息。</p>
             <h3>2. 保存在设备上的游戏记录</h3>
@@ -153,7 +209,7 @@ export default function PrivacyPage() {
             <h3>5. 网页版的连接</h3>
             <p>网页版由 Vercel 托管。为了传送页面和维护安全，托管服务商可能会处理 IP 地址、浏览器类型等基本连接信息。RUDA LABS 不会利用这些信息识别或跟踪任何人。</p>
             <h3>6. 儿童隐私</h3>
-            <p>本游戏面向一般大众，适合各年龄段，但并非专门针对 14 岁以下儿童。RUDA LABS 不会在知情的情况下收集儿童的个人信息。如果您对孩子的信息有疑问，请通过下方邮箱联系我们。游戏没有聊天等与其他玩家联系的功能。</p>
+            <p>Capybara Town 和 Hedgehog Town 是儿童应用：没有广告，唯一的一项购买须经家长验证。其他应用面向一般大众，适合各年龄段，但并非专门针对 14 岁以下儿童。RUDA LABS 不会在任何应用中于知情的情况下收集儿童的个人信息。如果您对孩子的信息有疑问，请通过下方邮箱联系我们。游戏没有聊天等与其他玩家联系的功能。</p>
             <h3>7. 您的权利、变更与联系方式</h3>
             <p>如需查阅、更正或删除个人信息，或有任何疑问，请发送邮件至 <a href="mailto:support@rudalabs.com">support@rudalabs.com</a>。如果本政策有变更，我们会在本页面公布新版本和新的生效日期。</p>
           </div>
@@ -161,10 +217,15 @@ export default function PrivacyPage() {
         <section id="es" lang="es">
           <div className="policy-side">
             <h2>Política de privacidad</h2>
-            <p className="date">Fecha de entrada en vigor: 1 de enero de 2027</p>
+            <p className="date">Fecha de entrada en vigor: 2 de enero de 2027</p>
           </div>
           <div className="policy-body">
-            <p className="sum">Las aplicaciones móviles muestran anuncios de Google AdMob y ofrecen compras dentro de la aplicación. La versión web no tiene ni lo uno ni lo otro. No hay cuentas, y tu progreso se queda en tu dispositivo.</p>
+            <p className="sum">Las aplicaciones para el público general muestran anuncios de Google AdMob y ofrecen compras dentro de la aplicación. Las aplicaciones infantiles no muestran anuncios y tienen una única compra, protegida por un control parental. La versión web no tiene ni anuncios ni compras. No hay cuentas, y tu progreso se queda en tu dispositivo.</p>
+            <Audiences
+              heading="Aplicaciones infantiles y aplicaciones para el público general"
+              kids={['Aplicaciones infantiles', 'Pensadas para niños y niñas. No muestran ningún anuncio, así que no hay publicidad basada en el comportamiento ni en los intereses, y la sección 3 no se aplica. La única compra dentro de la aplicación desbloquea todo el contenido de una vez (unlock_all), y la pantalla de compra solo se abre tras superar un control parental.']}
+              general={['Aplicaciones para el público general', 'Aptas para todas las edades, pero no dirigidas a menores. Muestran anuncios de Google AdMob (sección 3) y ofrecen compras dentro de la aplicación (sección 4).']}
+            />
             <h3>1. Información que recopila RUDA LABS</h3>
             <p>RUDA LABS no tiene cuentas de jugador, herramientas de análisis ni un servidor para el progreso del juego, y nunca te pide el nombre, los contactos, las fotos ni la ubicación exacta. Si nos escribes, usamos tu dirección de correo y tu mensaje solo para responderte. En las aplicaciones móviles, el proveedor de anuncios y las tiendas que se describen abajo tratan información por su cuenta.</p>
             <h3>2. Progreso guardado en tu dispositivo</h3>
@@ -177,7 +238,7 @@ export default function PrivacyPage() {
             <h3>5. Conexión con la versión web</h3>
             <p>La versión web está alojada en Vercel. Para entregar la página y mantenerla segura, el proveedor de alojamiento puede tratar datos básicos de conexión, como la dirección IP y el tipo de navegador. RUDA LABS no usa estos datos para identificar ni seguir a nadie.</p>
             <h3>6. Privacidad de los menores</h3>
-            <p>Este es un juego para el público general. Es apto para todas las edades, pero no está dirigido a menores de 13 años. RUDA LABS no recopila a sabiendas información personal de menores. Si tienes alguna pregunta sobre la información de tu hijo o hija, escribe a la dirección de abajo. No hay chat ni otra forma de contactar con otros jugadores.</p>
+            <p>Capybara Town y Hedgehog Town son aplicaciones infantiles: no muestran anuncios y su única compra está protegida por un control parental. Las demás aplicaciones son juegos para el público general: aptos para todas las edades, pero no dirigidos a menores de 13 años. RUDA LABS no recopila a sabiendas información personal de menores en ninguna de sus aplicaciones. Si tienes alguna pregunta sobre la información de tu hijo o hija, escribe a la dirección de abajo. No hay chat ni otra forma de contactar con otros jugadores.</p>
             <h3>7. Tus derechos, cambios y contacto</h3>
             <p>Para solicitar el acceso, la corrección o la eliminación de información personal, o para hacer una pregunta, escribe a <a href="mailto:support@rudalabs.com">support@rudalabs.com</a>. Si esta política cambia, publicaremos la nueva versión en esta página con una nueva fecha.</p>
           </div>
@@ -185,10 +246,15 @@ export default function PrivacyPage() {
         <section id="fr" lang="fr">
           <div className="policy-side">
             <h2>Politique de confidentialité</h2>
-            <p className="date">Date d’entrée en vigueur : 1er janvier 2027</p>
+            <p className="date">Date d’entrée en vigueur : 2 janvier 2027</p>
           </div>
           <div className="policy-body">
-            <p className="sum">Les applications mobiles affichent des publicités Google AdMob et proposent des achats intégrés. La version web n’a ni l’un ni l’autre. Il n’y a pas de compte, et ta progression reste sur ton appareil.</p>
+            <p className="sum">Les applications grand public affichent des publicités Google AdMob et proposent des achats intégrés. Les applications pour enfants n’affichent aucune publicité et n’ont qu’un seul achat, protégé par un contrôle parental. La version web n’a ni publicités ni achats. Il n’y a pas de compte, et ta progression reste sur ton appareil.</p>
+            <Audiences
+              heading="Applications pour enfants et applications grand public"
+              kids={['Applications pour enfants', 'Conçues pour les enfants. Elles n’affichent aucune publicité : il n’y a donc pas de publicité comportementale (ciblée par centres d’intérêt) et la section 3 ne s’applique pas. Le seul achat intégré débloque tout le contenu en une fois (unlock_all), et l’écran d’achat ne s’ouvre qu’après un contrôle parental.']}
+              general={['Applications grand public', 'Adaptées à tous les âges, mais pas destinées spécifiquement aux enfants. Elles affichent des publicités Google AdMob (section 3) et proposent des achats intégrés (section 4).']}
+            />
             <h3>1. Données collectées par RUDA LABS</h3>
             <p>RUDA LABS n’a ni comptes de joueurs, ni outil d’analyse, ni serveur pour la progression du jeu, et ne demande jamais ton nom, tes contacts, tes photos ou ta position précise. Si tu nous écris, nous utilisons ton adresse e-mail et ton message uniquement pour te répondre. Dans les applications mobiles, la régie publicitaire et les boutiques décrites ci-dessous traitent elles-mêmes des données.</p>
             <h3>2. Progression enregistrée sur ton appareil</h3>
@@ -201,7 +267,7 @@ export default function PrivacyPage() {
             <h3>5. Connexion à la version web</h3>
             <p>La version web est hébergée par Vercel. Pour fournir la page et assurer sa sécurité, l’hébergeur peut traiter des données de connexion de base, comme l’adresse IP et le type de navigateur. RUDA LABS n’utilise pas ces données pour identifier ou suivre qui que ce soit.</p>
             <h3>6. Vie privée des enfants</h3>
-            <p>Ce jeu s’adresse au grand public. Il convient à tous les âges, mais n’est pas destiné spécifiquement aux enfants de moins de 13 ans. RUDA LABS ne collecte pas sciemment de données personnelles d’enfants. Pour toute question sur les données de ton enfant, écris à l’adresse ci-dessous. Il n’y a ni chat ni autre moyen de contacter d’autres joueurs.</p>
+            <p>Capybara Town et Hedgehog Town sont des applications pour enfants : elles n’affichent aucune publicité et leur seul achat est protégé par un contrôle parental. Les autres applications sont des jeux grand public : ils conviennent à tous les âges, mais ne sont pas destinés spécifiquement aux enfants de moins de 13 ans. RUDA LABS ne collecte sciemment de données personnelles d’enfants dans aucune de ses applications. Pour toute question sur les données de ton enfant, écris à l’adresse ci-dessous. Il n’y a ni chat ni autre moyen de contacter d’autres joueurs.</p>
             <h3>7. Tes droits, modifications et contact</h3>
             <p>Pour demander l’accès à des données personnelles, leur correction ou leur suppression, ou pour poser une question, écris à <a href="mailto:support@rudalabs.com">support@rudalabs.com</a>. Si cette politique change, la nouvelle version sera publiée sur cette page avec une nouvelle date.</p>
           </div>

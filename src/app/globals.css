@@ -431,6 +431,16 @@ body {
   padding: 28px clamp(18px, 2vw, 32px) 28px;
 }
 
+.app-icon {
+  flex: none;
+  border-radius: 22%;
+  box-shadow: 0 0 0 1px rgb(20 35 28 / 0.12);
+}
+
+.cover-info .app-icon {
+  margin-bottom: 16px;
+}
+
 .cover-info h3 {
   font-size: clamp(1.625rem, 2.3vw, 2.25rem);
   line-height: 1.12;
@@ -811,6 +821,25 @@ body {
   font-size: 1.25rem;
   font-weight: 900;
   line-height: 1.4;
+}
+
+.audiences div {
+  margin-top: 12px;
+  padding: 16px 20px;
+  border-left: 6px solid var(--rule);
+  background: #fff;
+}
+
+.audiences div:first-child {
+  border-color: var(--leaf);
+}
+
+.audiences dt {
+  font-weight: 900;
+}
+
+.audiences dd b {
+  display: block;
 }
 
 .policy-body p + p {
@@ -1444,6 +1473,9 @@ body {
 }
 
 .modal-title {
+  display: flex;
+  align-items: center;
+  gap: 20px;
   padding: 24px clamp(20px, 4vw, 40px);
   background: var(--accent);
   color: var(--on-accent);
@@ -1452,6 +1484,12 @@ body {
 .modal-title p {
   margin-top: 6px;
   font-weight: 700;
+}
+
+.modal .play {
+  justify-content: center;
+  width: 100%;
+  margin-top: 20px;
 }
 
 .site .modal h2 {
